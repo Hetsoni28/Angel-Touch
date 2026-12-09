@@ -11,9 +11,9 @@ import { JsonLd } from '@/components/atoms/JsonLd'
 import { breadcrumbJsonLd, absoluteUrl, ORGANIZATION_REF } from '@/lib/seo'
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Ayurvedic Salon Treatments in Ahmedabad',
+  title: 'Beauty Parlour & Salon Services in Ahmedabad',
   description:
-    'Shirodhara, aroma facials, hair spa, body spa, waxing and bridal makeup at our women-only Ayurvedic salon in Satellite, Ahmedabad. Book on WhatsApp.',
+    'Facials, Shirodhara, hair spa, keratin, waxing, threading, nail art and bridal makeup at our women-only beauty parlour in Satellite, Ahmedabad.',
   path: '/treatments',
   image: {
     url: '/images/treatment_shirodhara.jpg',

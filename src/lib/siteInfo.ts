@@ -8,7 +8,7 @@ export const SITE_INFO = {
   siteUrl: 'https://www.angeltouch.in',
   phoneDisplay: '+91 97231 79638',
   phoneHref: 'tel:+919723179638',
-  address: 'UGF-6, Policlinic Chamber, Opp. Judges Bunglow Road, Satellite, Ahmedabad, Gujarat 380015',
+  address: 'UGF-6, Policlinic Chamber, Opp. Judges Bungalow Road, Satellite, Ahmedabad, Gujarat 380015',
   /**
    * The Google Business Profile — the source of truth for the map pin.
    * https://www.google.com/maps/place/Angel+Touch+Beauty+%26+Wellness+For+Women/@23.0361022,72.5175152
@@ -25,6 +25,26 @@ export const SITE_INFO = {
     embedUrl:
       'https://maps.google.com/maps?q=Angel+Touch+Beauty+%26+Wellness+For+Women&ll=23.0361022,72.5175152&z=17&hl=en&output=embed',
   },
+  instagramUrl: 'https://www.instagram.com/angeltouch_by_heena_thaker/',
+  /**
+   * Services as described on the Google Business Profile. Used in structured
+   * data and llms.txt, so AI answers and Google see the same list everywhere.
+   */
+  services: [
+    'Advanced aesthetic skin treatments',
+    'Aromatherapy facials',
+    'Shirodhara',
+    'Hair spa',
+    'Hair re-moulding, smoothening and keratin',
+    'Hair colouring',
+    'Haircuts and hair styling',
+    'Bridal and family makeup',
+    'Destination wedding makeup',
+    'Waxing, threading, bleach and D-tan',
+    'Manicure, pedicure and nail art',
+    'Body spa, scrubs and wraps',
+    'Beauty academy: aesthetic skin, cosmetology and aromatherapy courses',
+  ],
   hours: [
     { days: 'Monday to Saturday', time: '10:00 AM to 8:00 PM' },
     { days: 'Sunday', time: '10:00 AM to 4:30 PM' },

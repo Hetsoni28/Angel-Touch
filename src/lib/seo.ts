@@ -181,8 +181,19 @@ export function breadcrumbJsonLd(crumbs: Crumb[]) {
 }
 
 /** Reference to the business, for `provider` / `brand` / `organizer` fields. */
+/**
+ * Stable JSON-LD ids, so every page refers to the same business, brand and
+ * founder (Google and AI systems join facts about one entity by its @id).
+ */
+export const ENTITY_IDS = {
+  organization: `${SITE_URL}/#organization`,
+  business: `${SITE_URL}/#business`,
+  founder: `${SITE_URL}/about#heena-thaker`,
+} as const
+
 export const ORGANIZATION_REF = {
   '@type': 'Organization',
+  '@id': ENTITY_IDS.organization,
   name: SITE_NAME,
   url: SITE_URL,
 } as const

@@ -9,9 +9,9 @@ import { breadcrumbJsonLd, absoluteUrl, ORGANIZATION_REF } from '@/lib/seo'
 import { getAcademyCourses } from '@/lib/academyData'
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Beauty & Cosmetology Courses in Ahmedabad',
+  title: 'Beautician & Cosmetology Courses in Ahmedabad',
   description:
-    'Certified cosmetology, skin, hair, aromatherapy and Ayurveda courses taught by Heena Thaker at Angel Touch Academy in Satellite, Ahmedabad. Enquire today.',
+    'Beautician, cosmetology, skin, hair, aromatherapy and Ayurveda courses taught by Heena Thaker at Angel Touch Academy, Satellite, Ahmedabad. Enquire today.',
   path: '/academy',
   image: {
     url: '/images/ayurvedic_academy_workshop.jpg',

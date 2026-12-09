@@ -32,7 +32,7 @@ export function AcademyHero() {
             <DynamicBreadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Academy' }]} />
 
             <h1 className="text-[10px] font-semibold tracking-[0.28em] text-[#1e5f2e] uppercase mb-4 mt-2">
-              Certified Beauty, Cosmetology &amp; Skincare Courses in Ahmedabad
+              Certified Beautician, Cosmetology &amp; Skincare Courses in Ahmedabad
             </h1>
 
             <p

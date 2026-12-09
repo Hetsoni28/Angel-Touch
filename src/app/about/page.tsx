@@ -3,7 +3,8 @@ import Image from 'next/image'
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
 import { JsonLd } from '@/components/atoms/JsonLd'
-import { breadcrumbJsonLd } from '@/lib/seo'
+import { breadcrumbJsonLd, ENTITY_IDS } from '@/lib/seo'
+import { SITE_INFO } from '@/lib/siteInfo'
 
 export const metadata: Metadata = pageMetadata({
   title: 'About Heena Thaker, Founder',
@@ -20,14 +21,12 @@ export const metadata: Metadata = pageMetadata({
 const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
+  '@id': ENTITY_IDS.founder,
   name: 'Heena Thaker',
   alternateName: 'Heena Thaaker',
   jobTitle: 'Founder & Ayurvedic Expert',
-  worksFor: {
-    '@type': 'BeautySalon',
-    name: 'Angel Touch',
-    url: 'https://www.angeltouch.in',
-  },
+  worksFor: { '@id': ENTITY_IDS.business },
+  sameAs: [SITE_INFO.instagramUrl],
   url: 'https://www.angeltouch.in/about',
   knowsAbout: [
     'Ayurveda',

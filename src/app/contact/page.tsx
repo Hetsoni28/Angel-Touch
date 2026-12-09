@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
 import { JsonLd } from '@/components/atoms/JsonLd'
 import { breadcrumbJsonLd } from '@/lib/seo'
+import { BUSINESS_SCHEMA } from '@/lib/businessSchema'
 import { SITE_INFO } from '@/lib/siteInfo'
 
 function generateWhatsAppLink({ type = 'GENERAL' }: { type?: 'GENERAL' | 'MASTERCLASS' | 'TREATMENT' }) {
@@ -20,68 +21,24 @@ function generateWhatsAppLink({ type = 'GENERAL' }: { type?: 'GENERAL' | 'MASTER
 }
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Contact & Visit Us in Satellite, Ahmedabad',
+  title: 'Contact & Directions, Satellite Ahmedabad',
   description:
     'Visit Angel Touch at UGF-6 Policlinic Chamber, opp. Judges Bungalow Road, Satellite, Ahmedabad. Call or WhatsApp +91 97231 79638 to book.',
   path: '/contact',
   keywords: [
     'Angel Touch address Ahmedabad',
     'Heena Thaker contact number',
-    'Ayurvedic salon Satellite Ahmedabad',
-    'Judges Bungalow Road salon Ahmedabad',
+    'beauty parlour Satellite Ahmedabad contact',
+    'beauty parlour near Judges Bungalow Road',
     'Women salon Satellite contact',
     'Book Ayurvedic treatment Ahmedabad',
   ],
 })
 
-const localBusinessSchema = {
-  '@context': 'https://schema.org',
-  '@type': ['BeautySalon', 'DaySpa', 'HealthAndBeautyBusiness'],
-  name: 'Angel Touch by Heena Thaker',
-  // Name on the Google Business Profile — helps Google match the site to the listing
-  alternateName: SITE_INFO.google.name,
-  url: 'https://www.angeltouch.in/contact',
-  telephone: '+919723179638',
-  priceRange: '₹₹ - ₹₹₹',
-  hasMap: SITE_INFO.google.placeUrl,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'UGF-6, Policlinic Chamber, Opp. Judges Bunglow Road',
-    addressLocality: 'Satellite',
-    addressRegion: 'Gujarat',
-    postalCode: '380015',
-    addressCountry: 'IN',
-  },
-  geo: {
-    '@type': 'GeoCoordinates',
-    latitude: SITE_INFO.google.lat,
-    longitude: SITE_INFO.google.lng,
-  },
-  openingHoursSpecification: [
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-      opens: '10:00',
-      closes: '20:00',
-    },
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Sunday'],
-      opens: '10:00',
-      closes: '16:30',
-    },
-  ],
-  sameAs: [
-    SITE_INFO.google.placeUrl,
-    'https://www.instagram.com/angeltouch_by_heena_thaker/',
-    'https://wa.me/919723179638',
-  ],
-}
-
 export default function ContactPage() {
   return (
     <article className="min-h-screen bg-[#faf8f2]">
-      <JsonLd data={[localBusinessSchema, breadcrumbJsonLd([{ name: 'Contact', path: '/contact' }])]} />
+      <JsonLd data={[BUSINESS_SCHEMA, breadcrumbJsonLd([{ name: 'Contact', path: '/contact' }])]} />
       
       {/* Editorial Hero */}
       <header className="relative w-full pt-24 pb-12 sm:pt-36 sm:pb-16 md:pt-44 md:pb-24 px-6 md:px-10 max-w-7xl mx-auto">

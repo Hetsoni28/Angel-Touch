@@ -39,7 +39,7 @@ export function TreatmentsHero({ placeholder = false }: { placeholder?: boolean 
           <FadeIn>
             <DynamicBreadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Treatments' }]} />
             <Heading className="eyebrow mt-3 mb-5">
-              Ayurvedic Salon Treatments in Satellite, Ahmedabad
+              Beauty Parlour &amp; Salon Treatments in Satellite, Ahmedabad
             </Heading>
           </FadeIn>
 

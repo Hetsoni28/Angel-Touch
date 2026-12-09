@@ -5,21 +5,21 @@ import { CinematicImage } from '@/components/atoms/CinematicImage'
 const rituals = [
   {
     name: 'Botanical Hair Spa & Scalp Therapy',
-    href: '/treatments?category=hair-spa',
+    href: '/services/hair-spa',
     category: 'Hair care',
     imageUrl: '/images/treatment_hair_spa.jpg',
     description: 'Warm botanical oil worked into the scalp, followed by a deep-conditioning spa for soft, glossy hair.',
   },
   {
     name: 'Bridal & Ceremony Artistry',
-    href: '/treatments?category=bridal-makeup',
+    href: '/services/bridal-makeup',
     category: 'Bridal & styling',
     imageUrl: '/images/treatment_bridal_styling.jpg',
     description: 'Traditional Gujarati and contemporary bridal looks, with saree draping and fresh-flower hair styling.',
   },
   {
     name: 'Clean-Up & D-Tan Ritual',
-    href: '/treatments?category=clean-up',
+    href: '/services/aroma-facial',
     category: 'Skin',
     imageUrl: '/images/treatment_clean_up.jpg',
     description: 'A fruit-enzyme cleanse and herbal de-tan that clears congested pores and brings back an even tone.',

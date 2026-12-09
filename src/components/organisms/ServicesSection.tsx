@@ -8,42 +8,42 @@ const serviceCategories = [
     title: 'Advanced skin treatments & aroma facials',
     description:
       'Aroma facials, botanical skincare and advanced aesthetic therapies, from the same team that teaches skincare Levels 1, 2 and 3 at our academy.',
-    href: '/treatments?category=facial',
+    href: '/services/aroma-facial',
   },
   {
     number: '02',
     label: 'Clean-up & D-Tan',
     title: 'Clean-ups & tan removal',
     description: 'Fruit-enzyme clean-ups and herbal de-tan treatments that clear congested pores and even out skin tone.',
-    href: '/treatments?category=clean-up',
+    href: '/services/skin-treatment',
   },
   {
     number: '03',
     label: 'Hair Care & Spa',
     title: 'Ayurvedic hair spa & rituals',
     description: 'Herbal hair spa, deep conditioning and styling, with time set aside for each guest.',
-    href: '/treatments?category=hair-spa',
+    href: '/services/hair-spa',
   },
   {
     number: '04',
     label: 'Shirodhara',
     title: 'Shirodhara oil therapy',
     description: 'A steady stream of warm oil poured across the forehead: the classic Ayurvedic therapy for deep rest and a quieter mind.',
-    href: '/treatments?category=shirodhara',
+    href: '/services/shirodhara',
   },
   {
     number: '05',
     label: 'Bridal & Makeup',
     title: 'Bridal, bridesmaid & ceremony makeup',
     description: 'Traditional and HD bridal makeup, saree draping and hair styling for weddings and family ceremonies.',
-    href: '/treatments?category=bridal-makeup',
+    href: '/services/bridal-makeup',
   },
   {
     number: '06',
     label: 'Nails',
     title: 'Nail art, manicure & pedicure',
     description: 'Manicures, pedicures and detailed nail art, done in a comfortable private room.',
-    href: '/treatments?category=nail-art',
+    href: '/services/nail-art',
   },
 ]
 

@@ -1,37 +1,14 @@
 'use client'
 
 import { useState, useMemo, useRef, useEffect } from 'react'
+import Link from 'next/link'
 import { FadeIn } from '@/components/atoms/FadeIn'
 import { Pagination } from '@/components/molecules/Pagination'
 import { generateWhatsAppLink } from '@/utils/whatsapp'
 
-export const CATEGORY_MAP: Record<string, string> = {
-  'threading': '1. Threading',
-  'bleach-dtan': '2. Bleach / D-Tan',
-  'clean-up': '3. Clean Up',
-  'waxing': '4. Waxing',
-  'facial': '5. Facial & Aroma Therapy',
-  'skin': '6. Skin Care',
-  'shirodhara': '7. Shirodhara',
-  'hair-cut': '8. Hair Cut',
-  'scalp-analysis-hair-regrowth': '9. Scalp Analysis & Hair Regrowth',
-  'hair-treatments': '10. Hair Treatments',
-  'technical-style-services': '11. Technical & Style Services',
-  'special-hair-care': '12. Special Hair Care',
-  'hair-care-style': '13. Hair Care & Style',
-  'hair-spa': '14. Hair Spa',
-  'body-scrub': '15. Body Scrub',
-  'body-wrap': '16. Body Wrap',
-  'steam-bath': '17. Steam Bath',
-  'hand-feet-care': '18. Hand & Feet Care',
-  'body-care-spa': '19. Body Care & Spa',
-  'body-spa': '20. Body Spa',
-  'family-makeup': '21. All Family Makeup Services',
-  'occasion-makeup': '22. Engagement / Occasion Makeup',
-  'bridal-makeup': '23. Bridal Makeup Services',
-  'bridal-packages': '24. Bridal Packages',
-  'nail-art': '25. Nail Art Services',
-}
+import { CATEGORY_MAP } from '@/lib/treatmentCategories'
+import { serviceForCategory } from '@/lib/services'
+export { CATEGORY_MAP }
 
 export const OFFICIAL_CATEGORIES = [
   { key: 'threading', label: '1. Threading' },
@@ -185,6 +162,9 @@ export function TreatmentsCatalogue({
   }
 
   // Active category readable label
+  // The dedicated service page for the selected category (if there is one)
+  const selectedService = selectedCategory === 'all' ? undefined : serviceForCategory(selectedCategory)
+
   const selectedCategoryLabel = useMemo(() => {
     if (selectedCategory === 'all') return 'All Treatments'
     const found = OFFICIAL_CATEGORIES.find((c) => c.key === selectedCategory)
@@ -229,8 +209,13 @@ export function TreatmentsCatalogue({
                 <p className="text-[14px] sm:text-[15px] text-[#4a4846]">
                   {selectedCategory === 'all'
                     ? `${filteredTreatments.length} services across ${categoriesWithServices} categories, in menu order.`
-                    : `${filteredTreatments.length} service${filteredTreatments.length === 1 ? '' : 's'} in ${selectedCategoryLabel.replace(/^d+.s*/, '')}.`}
+                    : `${filteredTreatments.length} service${filteredTreatments.length === 1 ? '' : 's'} in ${selectedCategoryLabel.replace(/^\d+\.\s*/, '')}.`}
                 </p>
+                {selectedService && (
+                  <Link href={`/services/${selectedService.slug}`} className="at-link text-[13px]">
+                    What is {selectedService.name.toLowerCase()}? <span className="arrow" aria-hidden="true">→</span>
+                  </Link>
+                )}
               </div>
             </div>
 
@@ -417,7 +402,7 @@ export function TreatmentsCatalogue({
               </p>
               <div className="flex items-center justify-center gap-4 flex-wrap">
                 <a
-                  href={generateWhatsAppLink({ type: 'TREATMENT', itemName: selectedCategoryLabel.replace(/^d+.s*/, '') })}
+                  href={generateWhatsAppLink({ type: 'TREATMENT', itemName: selectedCategoryLabel.replace(/^\d+\.\s*/, '') })}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#1e5f2e] text-white text-[11px] font-semibold tracking-[0.16em] uppercase hover:bg-[#164722] transition-colors rounded-sm"

@@ -10,7 +10,7 @@ import { JsonLd } from '@/components/atoms/JsonLd'
 import { breadcrumbJsonLd } from '@/lib/seo'
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Frequently Asked Questions',
+  title: 'Beauty Parlour & Salon FAQs, Ahmedabad',
   description:
     'Answers about booking treatments at our women-only studio in Satellite, Ahmedabad, plus products, live classes, membership and academy courses.',
   path: '/faq',

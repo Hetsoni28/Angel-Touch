@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { SERVICE_PAGES } from '@/lib/services'
 import { client } from '@/sanity/lib/client'
 import { groq } from 'next-sanity'
 import { absoluteUrl } from '@/lib/seo'
@@ -25,6 +26,8 @@ type SlugDoc = { slug: string; _updatedAt?: string }
 const STATIC_ROUTES: { path: string; changeFrequency: 'daily' | 'weekly' | 'monthly' | 'yearly'; priority: number }[] = [
   { path: '/', changeFrequency: 'weekly', priority: 1.0 },
   { path: '/treatments', changeFrequency: 'weekly', priority: 0.9 },
+  { path: '/services', changeFrequency: 'monthly', priority: 0.8 },
+  ...SERVICE_PAGES.map((s) => ({ path: `/services/${s.slug}`, changeFrequency: 'monthly' as const, priority: 0.8 })),
   { path: '/academy', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/shop', changeFrequency: 'weekly', priority: 0.8 },
   { path: '/classes', changeFrequency: 'weekly', priority: 0.8 },

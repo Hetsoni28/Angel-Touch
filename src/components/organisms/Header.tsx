@@ -11,14 +11,14 @@ import { SITE_INFO } from '@/lib/siteInfo'
 // ── Navigation model ──────────────────────────────────────────────────────────
 // Category keys must match the treatment categories in Sanity / TreatmentsCatalogue.
 const TREATMENT_LINKS = [
-  { label: 'Aroma facials & skin', href: '/treatments?category=facial' },
-  { label: 'Clean-up & D-tan', href: '/treatments?category=clean-up' },
-  { label: 'Shirodhara', href: '/treatments?category=shirodhara' },
-  { label: 'Hair spa', href: '/treatments?category=hair-spa' },
-  { label: 'Body spa', href: '/treatments?category=body-spa' },
-  { label: 'Bridal makeup', href: '/treatments?category=bridal-makeup' },
-  { label: 'Nail art', href: '/treatments?category=nail-art' },
-  { label: 'Waxing & threading', href: '/treatments?category=waxing' },
+  { label: 'Aroma facials & clean-ups', href: '/services/aroma-facial' },
+  { label: 'Skin treatments', href: '/services/skin-treatment' },
+  { label: 'Shirodhara', href: '/services/shirodhara' },
+  { label: 'Hair spa & keratin', href: '/services/hair-spa' },
+  { label: 'Body spa & massage', href: '/services/body-spa' },
+  { label: 'Bridal & party makeup', href: '/services/bridal-makeup' },
+  { label: 'Nail art & extensions', href: '/services/nail-art' },
+  { label: 'Waxing & threading', href: '/services/waxing-threading' },
 ]
 
 const LEARN_LINKS = [

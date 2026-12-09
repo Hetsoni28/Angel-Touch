@@ -23,7 +23,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'What is Angel Touch?',
         answer:
-          'Angel Touch by Heena Thaker is a women-only Ayurvedic salon, wellness sanctuary and beauty academy in Satellite, Ahmedabad. We offer Shirodhara, Abhyanga massage, aroma and herbal facials, botanical hair care, bridal styling, handmade Ayurvedic products, formulation masterclasses and certified academy courses.',
+          'Angel Touch Beauty & Wellness For Women (Angel Touch by Heena Thaker) is a women-only beauty parlour, Ayurvedic salon and beauty academy in Satellite, Ahmedabad, near Judges Bungalow Road. We offer advanced aesthetic skin treatments, aromatherapy facials, Shirodhara, hair spa, keratin and hair colouring, bridal and family makeup (including destination weddings), waxing, threading, manicure, pedicure and nail art, plus certified academy courses taught by founder Heena Thaker.',
       },
       {
         question: 'Is Angel Touch only for women?',

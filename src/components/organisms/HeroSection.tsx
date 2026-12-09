@@ -30,7 +30,7 @@ export async function HeroSection() {
         <div className="relative z-10 flex flex-col justify-center">
           <FadeIn>
             <h1 className="eyebrow mb-5">
-              Ayurvedic Salon &amp; Beauty Academy in Satellite, Ahmedabad
+              Women&apos;s Beauty Parlour, Ayurvedic Salon &amp; Academy in Satellite, Ahmedabad
             </h1>
           </FadeIn>
           <RevealLines
