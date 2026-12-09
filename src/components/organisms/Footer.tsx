@@ -17,7 +17,7 @@ const treatments = [
   { label: 'Shirodhara', href: '/services/shirodhara' },
   { label: 'Hair spa & keratin', href: '/services/hair-spa' },
   { label: 'Body spa & massage', href: '/services/body-spa' },
-  { label: 'Bridal & party makeup', href: '/services/bridal-makeup' },
+  { label: 'Bridal & family makeup', href: '/services/bridal-makeup' },
   { label: 'Nail art & extensions', href: '/services/nail-art' },
   { label: 'All services', href: '/services' },
 ]

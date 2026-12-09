@@ -7,7 +7,6 @@ import { Pagination } from '@/components/molecules/Pagination'
 import { generateWhatsAppLink } from '@/utils/whatsapp'
 
 import { CATEGORY_MAP } from '@/lib/treatmentCategories'
-import { serviceForCategory } from '@/lib/services'
 export { CATEGORY_MAP }
 
 export const OFFICIAL_CATEGORIES = [
@@ -94,9 +93,12 @@ function toCategoryKey(value: string | undefined | null): string {
 export function TreatmentsCatalogue({
   treatments,
   initialCategory = 'all',
+  serviceLinks = {},
 }: {
   treatments?: Treatment[] | null
   initialCategory?: string
+  /** Category key → its dedicated service page (from Sanity), for the "What is …?" link */
+  serviceLinks?: Record<string, { slug: string; name: string }>
 }) {
   const displayTreatments = useMemo(() => treatments || [], [treatments])
   const [selectedCategory, setSelectedCategory] = useState<string>(() => toCategoryKey(initialCategory))
@@ -163,7 +165,7 @@ export function TreatmentsCatalogue({
 
   // Active category readable label
   // The dedicated service page for the selected category (if there is one)
-  const selectedService = selectedCategory === 'all' ? undefined : serviceForCategory(selectedCategory)
+  const selectedService = selectedCategory === 'all' ? undefined : serviceLinks[selectedCategory]
 
   const selectedCategoryLabel = useMemo(() => {
     if (selectedCategory === 'all') return 'All Treatments'

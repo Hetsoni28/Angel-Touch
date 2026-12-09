@@ -7,7 +7,8 @@ import { JsonLd } from '@/components/atoms/JsonLd'
 import { AccentTitle } from '@/components/atoms/AccentTitle'
 import { DynamicBreadcrumbs } from '@/components/molecules/DynamicBreadcrumbs'
 import { pageMetadata, breadcrumbJsonLd, absoluteUrl, ENTITY_IDS } from '@/lib/seo'
-import { SERVICE_PAGES, getServicePage } from '@/lib/services'
+import { findServicePage } from '@/lib/services'
+import { getServicePages } from '@/lib/serviceData'
 import { getTreatments } from '@/lib/treatmentData'
 import { GUEST_REVIEWS } from '@/lib/reviews'
 import { SITE_INFO } from '@/lib/siteInfo'
@@ -15,13 +16,13 @@ import { generateWhatsAppLink } from '@/utils/whatsapp'
 
 type Props = { params: Promise<{ slug: string }> }
 
-export function generateStaticParams() {
-  return SERVICE_PAGES.map((s) => ({ slug: s.slug }))
+export async function generateStaticParams() {
+  return (await getServicePages()).map((s) => ({ slug: s.slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const s = getServicePage(slug)
+  const s = findServicePage(await getServicePages(), slug)
   if (!s) return {}
   return pageMetadata({
     title: s.title,
@@ -33,12 +34,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ServicePage({ params }: Props) {
   const { slug } = await params
-  const s = getServicePage(slug)
+  const pages = await getServicePages()
+  const s = findServicePage(pages, slug)
   if (!s) notFound()
 
   const treatments = (await getTreatments()).filter((t) => t.category && s.categories.includes(t.category))
   const reviews = GUEST_REVIEWS.filter((r) => s.reviews.includes(r.name))
-  const related = s.related.map((r) => getServicePage(r)).filter((r): r is NonNullable<typeof r> => !!r)
+  const related = s.related.map((r) => findServicePage(pages, r)).filter((r): r is NonNullable<typeof r> => !!r)
   const pageUrl = absoluteUrl(`/services/${s.slug}`)
   const book = (item?: string) => generateWhatsAppLink({ type: 'TREATMENT', itemName: item ?? s.name, itemUrl: pageUrl })
 

@@ -35,7 +35,7 @@ export const SITE_INFO = {
     'Aromatherapy facials',
     'Shirodhara',
     'Hair spa',
-    'Hair re-moulding, smoothening and keratin',
+    'Hair re-moulding and keratin spa',
     'Hair colouring',
     'Haircuts and hair styling',
     'Bridal and family makeup',

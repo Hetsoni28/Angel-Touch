@@ -1,5 +1,7 @@
 import { TreatmentsHero } from '@/components/organisms/TreatmentsHero'
 import { TreatmentsCatalogue } from '@/components/organisms/TreatmentsCatalogue'
+import { getServicePages } from '@/lib/serviceData'
+import { serviceLinksByCategory } from '@/lib/services'
 import { TreatmentsAcademySection } from '@/components/organisms/TreatmentsAcademySection'
 import { WhyAngelTouch } from '@/components/organisms/WhyAngelTouch'
 import { InquiryCTA } from '@/components/organisms/InquiryCTA'
@@ -74,7 +76,7 @@ export default async function TreatmentsPage({
         ]}
       />
       <TreatmentsHero />
-      <TreatmentsCatalogue key={initialCategory} treatments={treatments} initialCategory={initialCategory} />
+      <TreatmentsCatalogue key={initialCategory} treatments={treatments} initialCategory={initialCategory} serviceLinks={serviceLinksByCategory(await getServicePages())} />
       <TreatmentsAcademySection />
       <WhyAngelTouch />
       <InquiryCTA />

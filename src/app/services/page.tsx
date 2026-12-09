@@ -4,7 +4,7 @@ import { FadeIn } from '@/components/atoms/FadeIn'
 import { JsonLd } from '@/components/atoms/JsonLd'
 import { DynamicBreadcrumbs } from '@/components/molecules/DynamicBreadcrumbs'
 import { pageMetadata, breadcrumbJsonLd, absoluteUrl } from '@/lib/seo'
-import { SERVICE_PAGES } from '@/lib/services'
+import { getServicePages } from '@/lib/serviceData'
 import { generateWhatsAppLink } from '@/utils/whatsapp'
 
 export const metadata: Metadata = pageMetadata({
@@ -15,7 +15,8 @@ export const metadata: Metadata = pageMetadata({
 })
 
 /** Hub for the dedicated service pages: one card per service, linking to its page. */
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const SERVICE_PAGES = await getServicePages()
   const listSchema = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',

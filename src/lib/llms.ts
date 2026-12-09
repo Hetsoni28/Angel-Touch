@@ -5,7 +5,7 @@ import { FAQ_GROUPS } from './faq'
 import { getAcademyCourses } from './academyData'
 import { CATEGORY_MAP, categoryName } from './treatmentCategories'
 import { getTreatments, type TreatmentItem } from './treatmentData'
-import { SERVICE_PAGES } from './services'
+import { getServicePages } from './serviceData'
 
 /**
  * /llms.txt and /llms-full.txt (llmstxt.org format): a plain-Markdown summary of
@@ -56,7 +56,7 @@ Also known as: Angel Touch, ${SITE_INFO.businessName}.
 export async function buildLlmsTxt(): Promise<string> {
   'use cache'
   cacheLife('hours')
-  const [treatments, courses] = await Promise.all([getTreatments(), getAcademyCourses()])
+  const [treatments, courses, servicePages] = await Promise.all([getTreatments(), getAcademyCourses(), getServicePages()])
   const groups = groupTreatments(treatments)
 
   const services = SITE_INFO.services.map((s) => `- ${s}`).join('\n')
@@ -82,7 +82,7 @@ ${services}
 
 ## Service pages
 
-${SERVICE_PAGES.map((s) => `- [${s.h1}](${url(`/services/${s.slug}`)}): ${s.summary}`).join('\n')}
+${servicePages.map((s) => `- [${s.h1}](${url(`/services/${s.slug}`)}): ${s.summary}`).join('\n')}
 ${categories ? `\n## Treatment categories\n\n${categories}\n` : ''}${courseLines ? `\n## Academy courses\n\n${courseLines}\n` : ''}
 ## Optional
 

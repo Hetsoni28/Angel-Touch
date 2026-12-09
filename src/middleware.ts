@@ -16,8 +16,36 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
+/**
+ * Routes that read the signed-in user (pages, server actions and API routes).
+ * Everything else (home, treatments, services, academy, contact, …) is public:
+ * it skips Supabase entirely, so those pages stay fast even if Supabase is slow
+ * or down (e.g. a 526 from its auth service once froze every page for ~30s).
+ */
+const AUTH_PATHS = [
+  '/admin',
+  '/customer',
+  '/account',
+  '/login',
+  '/register',
+  '/auth',
+  '/reset-password',
+  '/forgot-password',
+  '/api',
+  '/classes',
+  '/membership',
+  '/recordings',
+]
+
+/** Max time the middleware waits for Supabase before treating the visitor as signed out. */
+const AUTH_TIMEOUT_MS = 5000
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
+
+  if (!AUTH_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+    return NextResponse.next()
+  }
 
   // ── Build Supabase client ──────────────────────────────────────────────────
   let supabaseResponse = NextResponse.next({ request })
@@ -26,6 +54,11 @@ export async function middleware(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      // Never let one Supabase request hang the page
+      global: {
+        fetch: (input: RequestInfo | URL, init?: RequestInit) =>
+          fetch(input, { ...init, signal: AbortSignal.timeout(AUTH_TIMEOUT_MS) }),
+      },
       cookies: {
         getAll() {
           return request.cookies.getAll()
@@ -44,7 +77,11 @@ export async function middleware(request: NextRequest) {
   )
 
   // ── Refresh session — DO NOT REMOVE ───────────────────────────────────────
-  const { data: { user } } = await supabase.auth.getUser()
+  // Capped in total too: supabase-js retries failed auth calls, which can add up.
+  const user = await Promise.race([
+    supabase.auth.getUser().then((r) => r.data.user).catch(() => null),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), AUTH_TIMEOUT_MS + 1000)),
+  ])
 
   // ── Server Actions (form buttons, e.g. Sign out) ─────────────────────────
   // Never redirect these: the browser expects an action result, and an HTML

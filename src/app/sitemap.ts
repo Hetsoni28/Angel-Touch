@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { SERVICE_PAGES } from '@/lib/services'
+import { getServicePages } from '@/lib/serviceData'
 import { client } from '@/sanity/lib/client'
 import { groq } from 'next-sanity'
 import { absoluteUrl } from '@/lib/seo'
@@ -27,7 +27,6 @@ const STATIC_ROUTES: { path: string; changeFrequency: 'daily' | 'weekly' | 'mont
   { path: '/', changeFrequency: 'weekly', priority: 1.0 },
   { path: '/treatments', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/services', changeFrequency: 'monthly', priority: 0.8 },
-  ...SERVICE_PAGES.map((s) => ({ path: `/services/${s.slug}`, changeFrequency: 'monthly' as const, priority: 0.8 })),
   { path: '/academy', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/shop', changeFrequency: 'weekly', priority: 0.8 },
   { path: '/classes', changeFrequency: 'weekly', priority: 0.8 },
@@ -64,5 +63,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Sitemap still works with static routes if Sanity is unreachable
   }
 
-  return [...staticRoutes, ...dynamicRoutes]
+  // Service pages (edited in Sanity → Service Page)
+  const serviceRoutes: MetadataRoute.Sitemap = (await getServicePages()).map((s) => ({
+    url: absoluteUrl(`/services/${s.slug}`),
+    changeFrequency: 'monthly',
+    priority: 0.8,
+  }))
+
+  return [...staticRoutes, ...serviceRoutes, ...dynamicRoutes]
 }

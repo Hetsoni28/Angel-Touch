@@ -3,6 +3,7 @@ import { productCategory } from './productCategory'
 import { product } from './product'
 import { treatment } from './treatment'
 import { academyCourse } from './academyCourse'
+import { servicePage } from './servicePage'
 import { masterclassType } from './masterclass'
 import { membershipPlan } from './membershipPlan'
 import { siteSettings } from './siteSettings'
@@ -16,6 +17,7 @@ export const schemaTypes = [
   product,
   treatment,
   academyCourse,
+  servicePage,
   masterclassType,
   membershipPlan,
   siteSettings,
