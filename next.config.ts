@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   images: {
     formats: ['image/avif', 'image/webp'],
+    // 90 is for the full-screen home hero; everything else uses the default 75
+    qualities: [75, 90],
     remotePatterns: [
       {
         protocol: 'https',

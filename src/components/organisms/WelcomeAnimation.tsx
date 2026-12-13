@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { INTRO_STORAGE_KEY, INTRO_STYLE_ID } from '@/lib/intro'
+import { INTRO_REVEAL_EVENT, INTRO_STORAGE_KEY, INTRO_STYLE_ID } from '@/lib/intro'
 
 /*
  * WELCOME INTRO — "The butterflies gather."
@@ -102,6 +102,12 @@ function Butterfly({ size, flap }: { size: number; flap: number }) {
   )
 }
 
+/** Tells the page behind (the home hero) that it is about to be seen. */
+function announceOpen() {
+  document.documentElement.setAttribute('data-intro-open', '')
+  window.dispatchEvent(new Event(INTRO_REVEAL_EVENT))
+}
+
 export function WelcomeAnimation() {
   const [phase, setPhase] = useState<'init' | 'playing' | 'revealing' | 'leaving' | 'done'>('init')
   const rootRef = useRef<HTMLDivElement>(null)
@@ -163,12 +169,14 @@ export function WelcomeAnimation() {
       rootRef.current.style.setProperty('--at-cy', `${a.top}px`)
     }
     setPhase('revealing')
+    announceOpen()
   }, [])
 
   const skip = useCallback(() => {
     timersRef.current.forEach(clearTimeout)
     remember()
     setPhase('leaving')
+    announceOpen()
     timersRef.current = [setTimeout(finish, 450)]
   }, [finish])
 

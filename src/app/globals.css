@@ -5,6 +5,7 @@
   --brand-dark: #1e5f2e;
   --brand-sage: #5c8f60;
   --brand-light: #e9f3e9;
+  --hero-green: #6dbb74; /* brand green, lightened so text reads on the dark hero photo */
   --accent-gold: #edc179;
   --accent-beige: #f6e7c8;
   --neutral-white: #ffffff;
@@ -283,4 +284,99 @@ p, li, blockquote { text-wrap: pretty; }
 .fade-in-up {
   animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   opacity: 0;
+}
+
+/* ── Home hero: "the pour" ─────────────────────────────────────────────────── */
+/* Runs from the first paint (no JavaScript needed) and holds still while the
+   welcome intro is covering the page, so nothing is missed behind it. */
+@keyframes heroRise { from { transform: translateY(106%); } to { transform: none; } }
+@keyframes heroSoft { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes heroRow  { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+@keyframes heroOiled { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+@keyframes heroDrop {
+  0%   { transform: scale(1, 1); }
+  40%  { transform: scale(0.62, 1.7); }
+  78%  { transform: scale(1.18, 0.82); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes heroShow { to { opacity: 1; } }
+
+/* The page heading reads as a plain sentence; the large serif line is the display text. */
+.at-hero-h1 {
+  max-width: 22rem;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--hero-green);
+}
+@media (min-width: 640px) { .at-hero-h1 { max-width: none; } }
+/* Each word has its own mask; the padding leaves room for descenders and the italic's overhang. */
+.at-hero-word { display: inline-block; overflow: hidden; vertical-align: bottom; padding: 0 0.08em 0.16em; margin: 0 -0.08em -0.16em; }
+.at-hero-word > span { display: inline-block; animation: heroRise 1.15s cubic-bezier(0.2, 0.9, 0.25, 1) var(--d, 0s) both; }
+.at-hero-soft { animation: heroSoft 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both; }
+.at-hero-row  { animation: heroRow 0.7s cubic-bezier(0.22, 1, 0.36, 1) calc(0.95s + var(--i) * 0.07s) both; }
+@keyframes heroDropIn { from { opacity: 0; transform: translateY(-26px) scale(0.7, 1.5); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+.at-hero-drop-in { transform-origin: 50% 30%; animation: heroDropIn 0.8s cubic-bezier(0.5, 0, 0.2, 1) 1.15s both; }
+.at-hero-drop { transform-origin: 50% 30%; animation: heroDrop 0.95s cubic-bezier(0.5, 0, 0.2, 1); }
+
+/* A run of gold passes through the word as the first oil lands */
+.at-hero-oiled {
+  background: linear-gradient(100deg, var(--hero-green) 0 38%, #d9f0d8 48%, #ffffff 50%, #d9f0d8 52%, var(--hero-green) 62% 100%);
+  background-size: 320% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  /* Room for the italic's overhang, without pushing the full stop away */
+  padding: 0 0.1em 0.12em 0.04em;
+  margin: 0 -0.1em 0 -0.04em;
+  animation: heroOiled 1.9s cubic-bezier(0.45, 0, 0.3, 1) 1.1s both;
+}
+
+.at-btn.at-hero-book { background: var(--brand-primary); color: #fff; }
+.at-btn.at-hero-book:hover { background: var(--brand-dark); }
+
+/* The treatments: a row to swipe on phones, columns along the bottom on desktop. */
+.at-hero-list { scrollbar-width: none; }
+.at-hero-list::-webkit-scrollbar { display: none; }
+@media (min-width: 1024px) {
+  .at-hero-list { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .at-hero-marker {
+    position: absolute; left: 0; top: 0; width: calc(100% / var(--n)); height: 0;
+    transform: translateX(calc(var(--at) * 100%));
+    transition: transform 0.9s cubic-bezier(0.6, 0, 0.15, 1);
+  }
+  .at-hero-marker svg { position: absolute; left: 0; top: -5px; width: 9px; }
+}
+
+/* Plain photos (no WebGL, or reduced motion) get the same crop and the same light as the canvas. */
+.at-hero-shade { background: linear-gradient(to bottom, transparent 38%, rgb(23 18 14 / 0.8) 52%, #17120e 63%); }
+@media (max-width: 1023px) { img.at-hero-photo { height: 64% !important; } }
+@media (min-width: 1024px) {
+  img.at-hero-photo { left: var(--shift, 0) !important; }
+  .at-hero-shade {
+    background:
+      linear-gradient(to bottom, rgb(23 18 14 / 0.5), transparent 28%),
+      linear-gradient(to top, rgb(23 18 14 / 0.75), transparent 34%),
+      linear-gradient(to right, #17120e 24%, rgb(23 18 14 / 0.75) 40%, transparent 66%);
+  }
+}
+
+/* Photos under the canvas. The first one shows itself if JavaScript never gets to it. */
+.at-hero-photo { opacity: 0; transition: opacity 1.1s ease; }
+.at-hero-first { animation: heroShow 0.8s ease 3.4s forwards; }
+[data-view='canvas'] .at-hero-photo { animation: none; }
+[data-view='photos'] .at-hero-photo { animation: none; }
+[data-view='photos'] .at-hero-photo.is-active { opacity: 1; }
+
+html:has(#at-intro-pending):not([data-intro-open]) :is(.at-hero-word > span, .at-hero-soft, .at-hero-row, .at-hero-oiled, .at-hero-drop-in, .at-hero-first) {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .at-hero-word > span, .at-hero-soft, .at-hero-row, .at-hero-drop, .at-hero-drop-in { animation: none; }
+  .at-hero-oiled { animation: none; background-position: 0 0; }
+  .at-hero-marker { transition: none; }
+  .at-hero-photo { transition: none; animation: none; }
+  .at-hero-first:not([data-view='photos'] *) { opacity: 1; }
 }

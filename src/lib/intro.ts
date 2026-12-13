@@ -16,5 +16,7 @@
  */
 export const INTRO_STORAGE_KEY = 'angelTouchWelcomeSeen'
 export const INTRO_STYLE_ID = 'at-intro-pending'
+/** Fired on window when the intro starts to open onto the page (the home hero waits for it). */
+export const INTRO_REVEAL_EVENT = 'at-intro-open'
 
 export const INTRO_GATE_SCRIPT = `try{if(location.pathname==='/'&&!sessionStorage.getItem('${INTRO_STORAGE_KEY}')&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){var s=document.createElement('style');s.id='${INTRO_STYLE_ID}';s.textContent='.at-intro{display:flex!important}html{overflow:hidden}';document.head.appendChild(s)}}catch(e){}`

@@ -1,144 +1,120 @@
-import { Fragment } from 'react'
+import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { FadeIn } from '@/components/atoms/FadeIn'
-import { RevealLines } from '@/components/atoms/RevealLines'
-import { CinematicImage } from '@/components/atoms/CinematicImage'
+import { HeroStage, type HeroSlide } from '@/components/organisms/HeroStage'
 import { generateWhatsAppLink } from '@/utils/whatsapp'
-import { SITE_INFO } from '@/lib/siteInfo'
-import { getAcademyCourses } from '@/lib/academyData'
+import { getServicePages } from '@/lib/serviceData'
 
-// Plain facts only — every one of these is true today and stated elsewhere on the site.
-// The course count follows the courses in Sanity Studio.
-const facts = (courseCount: number) => [
-  { value: 'Women-only', label: 'studio' },
-  { value: 'Private', label: 'treatment rooms' },
-  // Hidden if Sanity has no published courses, so the hero never says "0 academy courses"
-  ...(courseCount > 0 ? [{ value: String(courseCount), label: 'academy courses' }] : []),
-]
+/*
+ * HOME HERO: "The pour".
+ * In Shirodhara, warm oil falls in a thin, steady stream onto the forehead. Here
+ * the same stream falls through the whole screen, and each treatment spreads out
+ * from the point where it lands (src/lib/pourRenderer.ts). The list along the
+ * bottom is the real service pages: hover one to pour it, click to read about it.
+ */
+
+type HeroPhoto = Omit<HeroSlide, 'slug' | 'name'>
+
+/**
+ * The hero fills the screen, so it needs wide photos; the upright ones used on
+ * some service pages would blur when stretched. `at` is where the oil lands.
+ */
+const PHOTOS: Record<string, HeroPhoto> = {
+  shirodhara: {
+    src: '/images/treatment_shirodhara.jpg',
+    alt: 'Shirodhara at Angel Touch: warm oil poured from a brass vessel onto the forehead',
+    at: [0.5375, 0.5],
+    shift: 0.13,
+  },
+  'aroma-facial': {
+    src: '/images/treatment_aroma_facial.jpg',
+    alt: 'Aroma facial with a gentle face massage at Angel Touch',
+    at: [0.585, 0.46],
+    shift: 0.1,
+  },
+  'skin-treatment': {
+    src: '/images/ayurvedic_facial_therapy.jpg',
+    alt: 'Herbal paste brushed onto the face during a skin treatment at Angel Touch',
+    at: [0.5, 0.45],
+    shift: 0.15,
+  },
+  'body-spa': {
+    src: '/images/ayurvedic_abhyanga.jpg',
+    alt: 'Warm herbal oil poured into a bowl for a body massage at Angel Touch',
+    at: [0.53, 0.7],
+    shift: 0.08,
+  },
+  'bridal-makeup': {
+    src: '/images/treatment_3d_makeup.jpg',
+    alt: 'Bridal eye makeup with gold jewellery, seen close up',
+    at: [0.46, 0.3],
+    shift: 0.24,
+  },
+}
+
+/** Treatments with a wide photo. Names come from Sanity; a page unpublished there drops out here too. */
+async function getSlides(): Promise<HeroSlide[]> {
+  const pages = await getServicePages()
+  const slides = Object.entries(PHOTOS).flatMap(([slug, photo]) => {
+    const page = pages.find((p) => p.slug === slug)
+    return page ? [{ slug, name: page.name, ...photo }] : []
+  })
+  // Sanity unreachable: one photo, no list
+  return slides.length ? slides : [{ slug: 'shirodhara', name: 'Shirodhara', ...PHOTOS.shirodhara }]
+}
+
+/** One word of the headline, rising out of its own mask. */
+function HeroWord({ d, children }: { d: number; children: ReactNode }) {
+  return <span className="at-hero-word"><span style={{ ['--d' as string]: `${d}s` }}>{children}</span></span>
+}
 
 export async function HeroSection() {
-  const FACTS = facts((await getAcademyCourses()).length)
-  const bookingLink = generateWhatsAppLink({
-    type: 'GENERAL',
-    message: 'I would like to book an appointment.',
-  })
+  const slides = await getSlides()
+  const bookingLink = generateWhatsAppLink({ type: 'GENERAL', message: 'I would like to book an appointment.' })
 
   return (
-    <section className="relative w-full bg-[#faf8f2] flex flex-col justify-center overflow-hidden border-b border-[#dde7dd]/60 pt-14 pb-20 md:pt-20 md:pb-28 lg:pt-24 lg:pb-32 bg-[url('/images/hero_background.png')] bg-cover bg-center bg-no-repeat">
-      <div className="max-w-7xl mx-auto px-6 md:px-10 w-full grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-14 lg:gap-20 items-center">
-
-        <div className="relative z-10 flex flex-col justify-center">
-          <FadeIn>
-            <h1 className="eyebrow mb-5">
-              Women&apos;s Beauty Parlour, Ayurvedic Salon &amp; Academy in Satellite, Ahmedabad
+    <section className="relative w-full bg-[#17120e] overflow-hidden">
+      <HeroStage
+        slides={slides}
+        headline={
+          <>
+            <h1 className="at-hero-soft at-hero-h1" style={{ ['--d' as string]: '0.1s' }}>
+              Women&apos;s beauty parlour, Ayurvedic salon &amp; academy in Satellite, Ahmedabad
             </h1>
-          </FadeIn>
-          <RevealLines
-            trigger="load"
-            delay={0.15}
-            className="text-[2.6rem] sm:text-[3.6rem] lg:text-[4.1rem] xl:text-[4.6rem] font-medium text-[#1e2228] leading-[1.02] mb-7"
-            style={{ fontFamily: 'var(--font-heading)', letterSpacing: '-0.025em' }}
-            lines={[
-              'Beauty,',
-              <Fragment key="l2">rooted in <span className="accent-italic">nature</span>.</Fragment>,
-            ]}
-          />
-          <FadeIn delay={0.35}>
-            <span className="gold-rule mb-7" />
-            <p className="text-[15.5px] md:text-[17px] text-[#4a4846] leading-[1.75] max-w-[30rem] mb-9">
-              Aroma facials, Shirodhara, hair spa and bridal makeup in private rooms at
-              Heena Thaker&apos;s women-only studio, alongside an academy that teaches the
-              methods behind every treatment.
+            {/* Two lines on phones, three from lg */}
+            <p
+              className="mt-3 lg:mt-4 text-[clamp(2.7rem,13.7vw,6.2rem)] lg:text-[clamp(4.4rem,min(11vw,calc(22svh-4.6rem)),8.6rem)] font-medium text-[#fbf7ee] leading-[0.98]"
+              style={{ fontFamily: 'var(--font-heading)', letterSpacing: '-0.032em' }}
+            >
+              <HeroWord d={0.15}>Beauty,</HeroWord> <br className="hidden lg:block" />
+              <HeroWord d={0.25}>rooted</HeroWord> <br className="lg:hidden" />
+              <HeroWord d={0.33}>in</HeroWord> <br className="hidden lg:block" />
+              <HeroWord d={0.43}><em className="at-hero-oiled accent-italic">nature</em>.</HeroWord>
             </p>
-          </FadeIn>
-
-          <FadeIn delay={0.45}>
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-11">
+          </>
+        }
+        body={
+          <div className="at-hero-soft" style={{ ['--d' as string]: '0.75s' }}>
+            <p className="text-[15.5px] md:text-[17px] text-white/85 leading-[1.65] max-w-[29rem] [@media(max-height:640px)]:max-lg:hidden">
+              Aroma facials, Shirodhara, hair spa and bridal makeup, in private rooms at Heena Thaker&apos;s
+              women-only studio and academy.
+            </p>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-4 mt-6">
               <a
                 href={bookingLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="at-btn"
+                className="at-btn at-hero-book"
                 aria-label="Book an appointment on WhatsApp (opens in a new tab)"
               >
-                Book on WhatsApp <span className="arrow" aria-hidden="true">→</span>
+                Book on WhatsApp
               </a>
-              <Link href="/treatments" className="at-btn-ghost">
-                Explore treatments
+              <Link href="/treatments" className="at-link !self-center !text-white !border-white/50">
+                Full menu
               </Link>
             </div>
-
-            <dl className="grid grid-cols-3 max-w-[30rem] border-t border-[#dde7dd]">
-              {FACTS.map((f, i) => (
-                <div key={f.label} className={`pt-5 ${i > 0 ? 'pl-4 sm:pl-6 border-l border-[#dde7dd]' : ''}`}>
-                  <dt className="sr-only">{f.label}</dt>
-                  <dd>
-                    <span
-                      className="block text-[1.12rem] sm:text-[1.6rem] text-[#1e2228] leading-none mb-1.5 tabular whitespace-nowrap"
-                      style={{ fontFamily: 'var(--font-heading)' }}
-                    >
-                      {f.value}
-                    </span>
-                    <span className="block text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-[#6b6e68]">
-                      {f.label}
-                    </span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-
-            <p className="mt-6 text-[12px] text-[#6b6e68] leading-relaxed tabular">
-              {SITE_INFO.hours.map((h, i) => (
-                <span key={h.days}>
-                  {i > 0 && <span className="mx-2 text-[#c9cfc4]" aria-hidden="true">/</span>}
-                  {h.days.replace('Monday to Saturday', 'Mon–Sat')}: {h.time.replace(' to ', ' – ')}
-                </span>
-              ))}
-            </p>
-          </FadeIn>
-        </div>
-
-        {/* Photos are shown from tablet width up; phones get the text-only hero */}
-        <FadeIn direction="none" delay={0.1} className="relative w-full hidden sm:block">
-          <div className="relative offset-frame mr-3.5 sm:mr-4">
-            {/* Main photo: loads immediately (no wipe) and drifts slowly as you scroll */}
-            <CinematicImage
-              src="/images/hero_ayurvedic_wellness.jpg"
-              alt="Serene woman embracing holistic Ayurvedic wellness and natural beauty at Angel Touch"
-              sizes="(max-width: 639px) 16px, (max-width: 1024px) 100vw, 50vw"
-              priority
-              parallax={5}
-              className="w-full aspect-[4/5] sm:aspect-[5/5.4] lg:aspect-[4/5] bg-[#e9f3e9]"
-              imageClassName="object-cover object-center"
-            >
-              <div className="absolute right-0 top-0 bg-[#faf8f2]/92 backdrop-blur-[2px] px-4 py-3 sm:px-5 sm:py-3.5 text-right">
-                <p className="text-[10px] tracking-[0.22em] uppercase text-[#1e5f2e] font-semibold">
-                  Satellite, Ahmedabad
-                </p>
-                <p className="text-[12px] text-[#4a4846] mt-0.5">Opp. Judges Bungalow Road</p>
-              </div>
-            </CinematicImage>
-
-            {/* Layered second photo: overlaps the corner and moves at a different speed for depth */}
-            <div className="hidden sm:block absolute -left-8 lg:-left-14 -bottom-10 w-[42%] max-w-[240px] z-10 border-[6px] border-[#faf8f2] shadow-[0_24px_50px_-28px_rgba(30,34,40,0.45)]">
-              <CinematicImage
-                src="/images/treatment_aroma_facial.jpg"
-                alt="Ayurvedic aroma facial with a gentle head massage at Angel Touch"
-                // landscape photo in a 4:5 frame: drawn ~630px wide (cover crop + parallax zoom)
-                sizes="640px"
-                parallax={9}
-                reveal
-                className="w-full aspect-[4/5] bg-[#e9f3e9]"
-                imageClassName="object-cover object-[62%_center]"
-              />
-              <p className="bg-[#faf8f2] pt-2.5 text-[10px] tracking-[0.2em] uppercase text-[#6b6e68]">
-                Aroma facial
-              </p>
-            </div>
           </div>
-        </FadeIn>
-
-      </div>
+        }
+      />
     </section>
   )
 }
