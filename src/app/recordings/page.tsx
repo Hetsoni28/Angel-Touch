@@ -5,6 +5,7 @@ import { connection } from 'next/server'
 import Image from 'next/image'
 import { DynamicBreadcrumbs } from '@/components/molecules/DynamicBreadcrumbs'
 import { RecordingCard } from '@/components/organisms/RecordingCard'
+import { MirrorCentredArt } from '@/components/atoms/PortalArt'
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
 import { PAYMENTS_ENABLED } from '@/lib/features'
@@ -111,6 +112,7 @@ export default async function RecordingsPage() {
       <div className="max-w-7xl mx-auto px-6 md:px-10 py-16">
         {recordings.length === 0 ? (
           <div className="text-center py-20 bg-white border border-dashed border-[#dde7dd]">
+            <MirrorCentredArt className="w-[112px] mx-auto mb-5" />
             <p className="text-[#5c5a58]">No recordings available yet.</p>
           </div>
         ) : (

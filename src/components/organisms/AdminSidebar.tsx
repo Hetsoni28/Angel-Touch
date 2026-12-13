@@ -2,16 +2,17 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Users, GraduationCap, Crown, CreditCard, LayoutDashboard, Database, LogOut } from 'lucide-react'
+import { PortalMark, type PortalMarkName } from '@/components/atoms/PortalArt'
 import { logoutAction } from '@/app/actions/auth'
 
-const navItems = [
-  { label: 'Overview', href: '/admin', icon: LayoutDashboard },
-  { label: 'Customers', href: '/admin/customers', icon: Users },
-  { label: 'Enrollments', href: '/admin/enrollments', icon: GraduationCap },
-  { label: 'Memberships', href: '/admin/memberships', icon: Crown },
-  { label: 'Payments', href: '/admin/payments', icon: CreditCard },
-  { label: 'Sanity CMS', href: '/studio', icon: Database },
+const navItems: { label: string; href: string; mark: PortalMarkName }[] = [
+  { label: 'Overview', href: '/admin', mark: 'overview' },
+  { label: 'Customers', href: '/admin/customers', mark: 'customers' },
+  { label: 'Enrollments', href: '/admin/enrollments', mark: 'enrollments' },
+  { label: 'Memberships', href: '/admin/memberships', mark: 'lotus' },
+  { label: 'Recordings', href: '/admin/recordings', mark: 'recordings' },
+  { label: 'Payments', href: '/admin/payments', mark: 'payments' },
+  { label: 'Sanity CMS', href: '/studio', mark: 'content' },
 ]
 
 export function AdminSidebar() {
@@ -26,8 +27,7 @@ export function AdminSidebar() {
             const isActive = item.href === '/admin' 
               ? pathname === '/admin' 
               : pathname.startsWith(item.href)
-              
-            const Icon = item.icon
+
             return (
               <Link
                 key={item.href}
@@ -39,7 +39,7 @@ export function AdminSidebar() {
                     : 'text-[#5c5a58] hover:bg-[#faf8f2] hover:text-[#1e2228]'
                 }`}
               >
-                <Icon className="w-4 h-4 mr-2 md:mr-3 shrink-0" aria-hidden="true" />
+                <PortalMark name={item.mark} className="w-5 h-5 mr-2 md:mr-3 shrink-0" />
                 {item.label}
               </Link>
             )
@@ -51,7 +51,7 @@ export function AdminSidebar() {
               type="submit"
               className="w-full flex items-center min-h-[44px] px-3 md:px-4 py-2 md:py-2.5 text-[11px] md:text-[12px] font-semibold tracking-wider md:tracking-widest uppercase rounded whitespace-nowrap text-[#5c5a58] hover:bg-red-50 hover:text-red-700 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-1"
             >
-              <LogOut className="w-4 h-4 mr-2 md:mr-3 shrink-0" aria-hidden="true" />
+              <PortalMark name="signout" className="w-5 h-5 mr-2 md:mr-3 shrink-0" />
               Sign out
             </button>
           </form>

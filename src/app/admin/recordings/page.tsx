@@ -1,5 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { connection } from 'next/server'
+import { AdminEmptyRow, AdminHeader } from '@/components/organisms/AdminBlocks'
+import { MirrorArt, MirrorCentredArt } from '@/components/atoms/PortalArt'
 import { client } from '@/sanity/lib/client'
 
 export const instant = false
@@ -54,12 +56,9 @@ export default async function AdminRecordingsPage() {
 
   return (
     <div className="w-full max-w-6xl mx-auto">
-      <div className="mb-8">
-        <h1 className="font-playfair text-3xl text-[#1e2228] mb-2">Recording Access Control</h1>
-        <p className="text-[#5c5a58] text-[15px]">Monitor exactly who has access to which video recordings.</p>
-      </div>
+      <AdminHeader title="Recording Access Control" description="Monitor exactly who has access to which video recordings." art={masterclasses?.length ? MirrorArt : undefined} />
 
-      <div className="bg-white border border-[#dde7dd] overflow-x-auto">
+      <div className="@container bg-white border border-[#dde7dd] rounded-2xl overflow-x-auto">
         <table className="w-full text-left text-[13px] text-[#5c5a58]">
           <thead className="text-[10px] font-bold tracking-widest uppercase text-[#8a8d87] bg-[#faf8f2] border-b border-[#dde7dd]">
             <tr>
@@ -94,9 +93,7 @@ export default async function AdminRecordingsPage() {
               )
             })}
             {(!masterclasses || masterclasses.length === 0) && (
-              <tr>
-                <td colSpan={4} className="px-6 py-8 text-center">No recordings found.</td>
-              </tr>
+              <AdminEmptyRow colSpan={4} text="No recordings found." art={MirrorCentredArt} />
             )}
           </tbody>
         </table>

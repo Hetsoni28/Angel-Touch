@@ -1,6 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { getEmailsByUserId } from '@/lib/supabase/userEmails'
 import { connection } from 'next/server'
+import { AdminEmptyRow, AdminHeader } from '@/components/organisms/AdminBlocks'
+import { LotusArt } from '@/components/atoms/SalonArt'
 
 export const instant = false
 
@@ -48,12 +50,9 @@ export default async function AdminMembershipsPage() {
 
   return (
     <div className="w-full max-w-7xl mx-auto">
-      <div className="mb-8">
-        <h1 className="font-playfair text-3xl text-[#1e2228] mb-2">Memberships</h1>
-        <p className="text-[#5c5a58] text-[15px]">Manage and inspect active recurring subscriptions.</p>
-      </div>
+      <AdminHeader title="Memberships" description="Manage and inspect active recurring subscriptions." art={memberships?.length ? LotusArt : undefined} />
 
-      <div className="bg-white border border-[#dde7dd] overflow-x-auto">
+      <div className="@container bg-white border border-[#dde7dd] rounded-2xl overflow-x-auto">
         <table className="w-full text-left text-[13px] text-[#5c5a58] min-w-[700px]">
           <thead className="text-[10px] font-bold tracking-widest uppercase text-[#8a8d87] bg-[#faf8f2] border-b border-[#dde7dd]">
             <tr>
@@ -110,9 +109,7 @@ export default async function AdminMembershipsPage() {
               )
             })}
             {(!memberships || memberships.length === 0) && (
-              <tr>
-                <td colSpan={6} className="px-6 py-8 text-center">No memberships found.</td>
-              </tr>
+              <AdminEmptyRow colSpan={6} text="No memberships found." art={LotusArt} />
             )}
           </tbody>
         </table>

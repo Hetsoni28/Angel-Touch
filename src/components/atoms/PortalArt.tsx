@@ -12,7 +12,7 @@ import type { ReactNode } from 'react'
  */
 
 /** `left` is where the drawing starts, so every one lines up with the words under it. */
-function Plate({ left, className = '', children }: { left: number; className?: string; children: ReactNode }) {
+export function Plate({ left, className = '', children }: { left: number; className?: string; children: ReactNode }) {
   return (
     <svg
       viewBox={`${left} 0 96 96`}
@@ -90,9 +90,9 @@ export function CalendarArt({ className }: { className?: string }) {
 }
 
 /** A dressing-table mirror: look into it and the class plays. */
-export function MirrorArt({ className }: { className?: string }) {
+export function MirrorArt({ className, left = 22 }: { className?: string; left?: number }) {
   return (
-    <Plate left={22} className={className}>
+    <Plate left={left} className={className}>
       <g transform="rotate(20 48 48)">
         <path d="M52.3 7.4Q58.3 3 60.3 10.6Q67.3 8.8 66.8 16.6Q74 17.5 71.1 24.8Q77.6 28.3 72.6 34Q77.6 39.7 71.1 43.2Q74 50.5 66.8 51.4Q67.3 59.2 60.3 57.4Q58.3 65 52.3 60.6Q48 66.9 43.7 60.6Q37.7 65 35.7 57.4Q28.7 59.2 29.2 51.4Q22 50.5 24.9 43.2Q18.4 39.7 23.4 34Q18.4 28.3 24.9 24.8Q22 17.5 29.2 16.6Q28.7 8.8 35.7 10.6Q37.7 3 43.7 7.4Q48 1.1 52.3 7.4Z" fill="var(--art-tint)" stroke="none" transform="translate(2.6 2.4)" />
         {/* handle: shoulders, waist, belly, and a ring to hang it by */}
@@ -110,6 +110,11 @@ export function MirrorArt({ className }: { className?: string }) {
       <path d="M39.6 33.5C40 29.2 41.6 25.6 44.2 22.8M39.5 40C39.3 38.9 39.3 38 39.3 37.1" strokeWidth="1.3" />
     </Plate>
   )
+}
+
+/** The same mirror in the middle of its plate, for boxes with centred words. */
+export function MirrorCentredArt({ className }: { className?: string }) {
+  return <MirrorArt className={className} left={4} />
 }
 
 /** Sidi Saiyyed's jali, the carved stone window Ahmedabad is known for, and the pin that finds it. */
@@ -143,7 +148,7 @@ export function JaliArt({ className }: { className?: string }) {
   )
 }
 
-/* ── Small marks for the three counts and the membership pill ─────────────── */
+/* ── Small marks: the customer counts, the membership pill and the admin menu ── */
 
 const MARKS = {
   /** a day still to come: sun over the edge of a page */
@@ -154,6 +159,18 @@ const MARKS = {
   recordings: <path d="M4.2 4.5C9 3.9 15 3.9 19.8 4.5C20.7 4.6 21.3 5.2 21.4 6.1C21.8 9 21.8 12 21.4 14.9C21.3 15.8 20.7 16.4 19.8 16.5C15 17.1 9 17.1 4.2 16.5C3.3 16.4 2.7 15.8 2.6 14.9C2.2 12 2.2 9 2.6 6.1C2.7 5.2 3.3 4.6 4.2 4.5ZM10.2 7.6V13.4L15.2 10.5ZM8 20.5H16" />,
   /** membership: a lotus */
   lotus: <path d="M12 5C15 8.5 15.4 13.5 12 18C8.6 13.5 9 8.5 12 5ZM8.9 11.2C7.6 10 6.3 9.3 4.9 9C5 13.5 7.5 17.2 12 18C16.5 17.2 19 13.5 19.1 9C17.7 9.3 16.4 10 15.1 11.2M5.1 13.1C4 13.1 3 13.3 2 13.8C4 17.2 7.8 19.2 12 18C16.2 19.2 20 17.2 22 13.8C21 13.3 20 13.1 18.9 13.1" />,
+  /** admin overview: an arched window */
+  overview: <path d="M4.8 20.5V11C4.8 7 8 4.8 12 3C16 4.8 19.2 7 19.2 11V20.5M2.8 20.5H21.2M12 3V20.5M4.8 12.2H19.2M8.4 12.2V20.5M15.6 12.2V20.5" />,
+  /** customers: hair in a bun, a flower in it */
+  customers: <path d="M9.6 5.2C9.6 2.1 14.4 2.1 14.4 5.2M7.5 11C7.5 3.6 16.5 3.6 16.5 11C16.5 17.2 7.5 17.2 7.5 11ZM3.4 20.8C4 17.6 6.8 16.6 9.7 15.8M14.3 15.8C17.2 16.6 20 17.6 20.6 20.8M9.7 15.8C10.6 18.2 13.4 18.2 14.3 15.8" />,
+  /** enrollments: the open register, ticked */
+  enrollments: <path d="M12 6.4C9 4.6 5.8 4.4 2.8 5.1V18.8C5.8 18.1 9 18.3 12 20.1C15 18.3 18.2 18.1 21.2 18.8V5.1C18.2 4.4 15 4.6 12 6.4ZM12 6.4V20.1M14.6 12L16.2 13.8L18.8 9.8M5.4 9C6.9 8.8 8.1 8.9 9.4 9.3M5.4 12C6.9 11.8 8.1 11.9 9.4 12.3M5.4 15C6.5 14.9 7.4 14.9 8.2 15.1" />,
+  /** payments: the drawstring purse */
+  payments: <path d="M8.6 8.2C5.2 10.4 3.4 13.4 3.8 16.4C4.2 19.6 7.4 20.8 12 20.8C16.6 20.8 19.8 19.6 20.2 16.4C20.6 13.4 18.8 10.4 15.4 8.2ZM8.6 8.2C8.2 6.2 7.4 4.6 6.2 3.2C8 3.8 9.2 3.5 10 2.6C11 3.6 13 3.6 14 2.6C14.8 3.5 16 3.8 17.8 3.2C16.6 4.6 15.8 6.2 15.4 8.2M9.6 11.6H14.4M9.6 13.7H14.4M9.6 11.6C13.5 11.5 13.5 15.6 9.6 15.6L13 18.4" />,
+  /** website content: a page and the pencil on it */
+  content: <path d="M12.6 3.8H4.4V20.4H18.2V12.6M7.4 8H11.4M7.4 11.6H9.6M11.2 15.4L11.8 12.2L19.2 4.2C20.2 3.2 22 4.8 21 5.9L13.8 14ZM11.8 12.2L13.8 14M7.4 17.4C9 16.6 10 18 11.6 17.2" />,
+  /** sign out: the door, and out of it */
+  signout: <path d="M14 7.4V3.4H4.6V20.6H14V16.6M9.6 12H21M17.4 8.4C18.2 10 19.4 11.2 21 12C19.4 12.8 18.2 14 17.4 15.6" />,
 }
 
 export type PortalMarkName = keyof typeof MARKS

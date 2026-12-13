@@ -3,6 +3,7 @@ import type { MasterclassListItem } from '@/sanity/lib/types'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowRight, Search as SearchIcon } from 'lucide-react'
+import { HerbalArt } from '@/components/atoms/SalonArt'
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
 
@@ -110,9 +111,7 @@ export default async function SearchPage({
         {/* Empty State */}
         {query && results.length === 0 && (
           <div className="text-center py-20">
-            <div className="w-16 h-16 bg-[#f4f1eb] rounded-full flex items-center justify-center mx-auto mb-6">
-              <SearchIcon className="w-6 h-6 text-[#8a8d87]" />
-            </div>
+            <HerbalArt className="w-[116px] mx-auto mb-6" />
             <h3 className="font-playfair text-2xl text-[#1e2228] mb-3">No results found</h3>
             <p className="text-[15px] text-[#5c5a58]">
               We couldn&apos;t find any classes matching your search. Please try a different term.

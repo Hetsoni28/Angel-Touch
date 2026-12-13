@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { FadeIn } from '@/components/atoms/FadeIn'
+import { ServiceArt } from '@/components/atoms/SalonArt'
 import { JsonLd } from '@/components/atoms/JsonLd'
 import { DynamicBreadcrumbs } from '@/components/molecules/DynamicBreadcrumbs'
 import { pageMetadata, breadcrumbJsonLd, absoluteUrl } from '@/lib/seo'
@@ -74,7 +75,7 @@ export default async function ServicesPage() {
                   href={`/services/${s.slug}`}
                   className="at-card group flex flex-col h-full bg-white p-6 md:p-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e7a3a]"
                 >
-                  <span className="eyebrow mb-3 tabular">{String(i + 1).padStart(2, '0')}</span>
+                  <ServiceArt slug={s.slug} className="w-[88px] mb-5" />
                   <h2 className="text-[1.3rem] text-[#1e2228] leading-snug mb-2" style={{ fontFamily: 'var(--font-heading)' }}>
                     {s.name}
                   </h2>

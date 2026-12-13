@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { FadeIn } from '@/components/atoms/FadeIn'
+import { ServiceArt } from '@/components/atoms/SalonArt'
 
 const serviceCategories = [
   {
@@ -83,14 +84,8 @@ export function ServicesSection() {
                   href={s.href}
                   className="group flex flex-col h-full p-7 md:p-9 bg-[#faf8f2] hover:bg-white transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2e7a3a]"
                 >
-                  <div className="flex items-baseline justify-between mb-8">
-                    <span
-                      className="text-[1.6rem] leading-none text-[#b38538] italic tabular"
-                      style={{ fontFamily: 'var(--font-heading)' }}
-                      aria-hidden="true"
-                    >
-                      {s.number}
-                    </span>
+                  <div className="flex items-start justify-between mb-6">
+                    <ServiceArt slug={s.href.replace('/services/', '')} className="w-[92px]" />
                     <span className="text-[#b9c4b6] group-hover:text-[#2e7a3a] group-hover:translate-x-1 transition-all duration-300 text-lg leading-none" aria-hidden="true">
                       →
                     </span>

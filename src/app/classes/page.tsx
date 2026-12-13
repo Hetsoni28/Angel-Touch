@@ -7,6 +7,8 @@ import { EmptyState } from '@/components/molecules/EmptyState'
 import Image from 'next/image'
 import Link from 'next/link'
 import { FadeIn } from '@/components/atoms/FadeIn'
+import { CalendarArt, MirrorCentredArt } from '@/components/atoms/PortalArt'
+import { BottleArt, DiyaArt, HerbalArt, MortarArt } from '@/components/atoms/SalonArt'
 import { DynamicBreadcrumbs } from '@/components/molecules/DynamicBreadcrumbs'
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
@@ -135,20 +137,24 @@ export default async function ClassesPage() {
       {/* ── 11. Why Learn With Us (Editorial Principles) ── */}
       <section className="bg-white py-24 border-y border-[#dde7dd]">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
-            <div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-12">
+            <div className="at-tile">
+              <MortarArt className="w-[84px] mb-5" />
               <h3 className="text-[1.25rem] font-medium text-[#1e2228] mb-4" style={{ fontFamily: 'var(--font-heading)' }}>Hands-on</h3>
               <p className="text-[14px] text-[#5c5a58] leading-[1.8]">Learn through the process of making, measuring, and crafting.</p>
             </div>
-            <div>
+            <div className="at-tile">
+              <BottleArt className="w-[84px] mb-5" />
               <h3 className="text-[1.25rem] font-medium text-[#1e2228] mb-4" style={{ fontFamily: 'var(--font-heading)' }}>Focused</h3>
               <p className="text-[14px] text-[#5c5a58] leading-[1.8]">Each class is centered around a specific product-making experience.</p>
             </div>
-            <div>
+            <div className="at-tile">
+              <HerbalArt className="w-[84px] mb-5" />
               <h3 className="text-[1.25rem] font-medium text-[#1e2228] mb-4" style={{ fontFamily: 'var(--font-heading)' }}>Traditional</h3>
               <p className="text-[14px] text-[#5c5a58] leading-[1.8]">Rooted in authentic Ayurvedic product-making knowledge and heritage.</p>
             </div>
-            <div>
+            <div className="at-tile">
+              <DiyaArt className="w-[84px] mb-5" />
               <h3 className="text-[1.25rem] font-medium text-[#1e2228] mb-4" style={{ fontFamily: 'var(--font-heading)' }}>Personal</h3>
               <p className="text-[14px] text-[#5c5a58] leading-[1.8]">An intimate learning environment designed for focused attention.</p>
             </div>
@@ -240,6 +246,7 @@ export default async function ClassesPage() {
             <EmptyState 
               title="No upcoming classes are available right now." 
               description="Check back soon for new masterclasses." 
+              art={CalendarArt}
             />
           )}
         </section>
@@ -290,6 +297,7 @@ export default async function ClassesPage() {
           ) : (
             <EmptyState 
               title="Recorded classes will appear here when available." 
+              art={MirrorCentredArt}
               description="" 
             />
           )}

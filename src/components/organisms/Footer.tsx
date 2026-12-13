@@ -71,14 +71,24 @@ export function Footer() {
     <footer className={`${pathname.startsWith('/customer') ? 'hidden md:block' : ''} bg-[#faf8f2] border-t border-[#dde7dd]`}>
 
       {/* ── Booking strip ── */}
-      <div className="bg-[#2e7a3a] px-6 md:px-10 py-10 md:py-12">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-[1fr_auto] items-center gap-6 md:gap-10">
-          <div>
-            <p className="text-[10px] font-semibold tracking-[0.28em] uppercase text-white/75 mb-2">
+      <div className="relative overflow-hidden bg-[#2a803f] px-6 md:px-10 py-10 md:py-12">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none bg-cover bg-center"
+          style={{ backgroundImage: 'url(/images/lotus-strip.svg)' }}
+        />
+        <div className="relative max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-[1fr_auto] items-center gap-6 md:gap-10">
+          <div className="relative">
+            <div
+              aria-hidden="true"
+              className="hidden xl:block absolute right-2 -top-12 -bottom-12 w-[230px] pointer-events-none bg-no-repeat bg-bottom bg-contain"
+              style={{ backgroundImage: 'url(/images/lotus-cluster.svg)' }}
+            />
+            <p className="text-[10px] font-semibold tracking-[0.28em] uppercase text-white mb-2">
               Women-only studio · Satellite, Ahmedabad
             </p>
             <h2
-              className="text-[1.5rem] md:text-[2rem] font-medium text-white leading-snug"
+              className="text-[1.5rem] md:text-[2rem] font-medium text-white leading-snug [text-shadow:0_1px_10px_rgb(23_77_38/0.8)]"
               style={{ fontFamily: 'var(--font-heading)', letterSpacing: '-0.01em' }}
             >
               Ready to book your <span className="italic font-normal text-[#f6e7c8]">appointment</span>?
@@ -97,7 +107,7 @@ export function Footer() {
             <a
               href={SITE_INFO.phoneHref}
               aria-label={`Call Angel Touch at ${SITE_INFO.phoneDisplay}`}
-              className="inline-flex items-center justify-center min-h-[48px] px-7 border border-white/70 text-white text-[11px] font-semibold tracking-[0.18em] uppercase hover:bg-white hover:text-[#1e5f2e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#2e7a3a] transition-colors tabular"
+              className="inline-flex items-center justify-center min-h-[48px] px-7 border border-white/70 bg-[#174d26]/75 text-white text-[11px] font-semibold tracking-[0.18em] uppercase hover:bg-white hover:text-[#1e5f2e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#2e7a3a] transition-colors tabular"
             >
               Call {SITE_INFO.phoneDisplay}
             </a>

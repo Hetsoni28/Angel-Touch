@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { FadeIn } from '@/components/atoms/FadeIn'
+import { CalendarArt } from '@/components/atoms/PortalArt'
 import { client } from '@/sanity/lib/client'
 import { ALL_MASTERCLASSES_QUERY } from '@/sanity/lib/queries'
 import { slugOf, type MasterclassListItem, type SanitySlug } from '@/sanity/lib/types'
@@ -72,7 +73,8 @@ export async function UpcomingClassesSection() {
 
         {classes.length === 0 ? (
           <FadeIn>
-            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6 md:gap-12 items-center bg-[#faf8f2] border border-[#dde7dd]/80 p-7 md:p-10">
+            <div className="at-tile grid grid-cols-1 md:grid-cols-[auto_1fr_auto] gap-6 md:gap-10 items-center bg-[#faf8f2] border border-[#dde7dd]/80 p-7 md:p-10">
+              <CalendarArt className="w-[96px]" />
               <div>
                 <p
                   className="text-[1.35rem] md:text-[1.55rem] text-[#1e2228] leading-snug mb-2"

@@ -2,7 +2,8 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
-import { PlayCircle, Hourglass, Crown, Video } from 'lucide-react'
+import { PlayCircle, Hourglass } from 'lucide-react'
+import { MirrorCentredArt, PortalMark } from '@/components/atoms/PortalArt'
 import { createClient } from '@/lib/supabase/server'
 import { getPortalData, fmtDate } from '@/lib/portal'
 import { slugOf } from '@/sanity/lib/types'
@@ -37,9 +38,7 @@ export default async function VideoLibraryPage() {
 
       {recordings.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#c9d6c9] bg-white/60 px-5 py-10 text-center">
-          <span className="mx-auto mb-3 w-12 h-12 rounded-full bg-[#e9f3e9] text-[#1e5f2e] flex items-center justify-center" aria-hidden="true">
-            <Video className="w-5 h-5" />
-          </span>
+          <MirrorCentredArt className="mx-auto mb-4 w-[100px]" />
           <p className="text-[16px] text-[#1e2228] font-medium">No recordings yet</p>
           <p className="text-[13.5px] text-[#6b6e68] mt-1 mb-5 max-w-xs mx-auto">
             {isMember
@@ -54,7 +53,7 @@ export default async function VideoLibraryPage() {
             </Link>
             {!isMember && (
               <Link href="/membership" className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 rounded-full border border-[#dde7dd] bg-white text-[14px] text-[#1e2228] font-medium">
-                <Crown className="w-4 h-4 text-[#b38538]" aria-hidden="true" /> {PAYMENTS_ENABLED ? 'About membership' : 'Membership · coming soon'}
+                <PortalMark name="lotus" className="w-[18px] h-[18px] text-[#b38538]" /> {PAYMENTS_ENABLED ? 'About membership' : 'Membership · coming soon'}
               </Link>
             )}
           </div>

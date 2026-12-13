@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { CalendarDays, Clock, PlayCircle, ArrowRight, Crown, GraduationCap } from 'lucide-react'
+import { Clock, PlayCircle, ArrowRight, Crown, GraduationCap } from 'lucide-react'
 import { slugOf } from '@/sanity/lib/types'
 import { PAYMENTS_ENABLED } from '@/lib/features'
 import { generateWhatsAppLink } from '@/utils/whatsapp'
 import { dayParts, fmtDate, fmtMonthYear, fmtTime, fmtWeekday, inr, relativeDay, type PortalClass } from '@/lib/portal'
 import { AccentTitle } from '@/components/atoms/AccentTitle'
-import { PortalMark, type PortalMarkName } from '@/components/atoms/PortalArt'
+import { CalendarArt, MirrorCentredArt, PortalMark, type PortalMarkName } from '@/components/atoms/PortalArt'
+import { LotusArt } from '@/components/atoms/SalonArt'
 
 /* Customer portal home building blocks. Every value shown comes from the
    customer's real Supabase / Sanity data — empty states say so honestly. */
@@ -38,7 +39,7 @@ export function PortalWelcome({
 
       <div className="relative">
         <p className="text-[13px] text-white/90">{greeting},</p>
-        <h1 className="text-[1.9rem] sm:text-[2.3rem] leading-tight mt-0.5 !text-white [text-shadow:0_1px_10px_rgb(23_77_38/0.8)]" style={{ fontFamily: 'var(--font-heading)' }}>
+        <h1 className="text-[1.9rem] sm:text-[2.3rem] leading-tight mt-0.5 text-white [text-shadow:0_1px_10px_rgb(23_77_38/0.8)]" style={{ fontFamily: 'var(--font-heading)' }}>
           {firstName}
         </h1>
 
@@ -96,9 +97,7 @@ export function PortalNextClass({ nextClass, now }: { nextClass: PortalClass | n
   if (!nextClass) {
     return (
       <div className="rounded-2xl border border-dashed border-[#c9d6c9] bg-white/60 p-5 text-center">
-        <span className="mx-auto mb-3 w-11 h-11 rounded-full bg-[#e9f3e9] text-[#1e5f2e] flex items-center justify-center" aria-hidden="true">
-          <CalendarDays className="w-5 h-5" />
-        </span>
+        <CalendarArt className="mx-auto mb-3 w-[92px]" />
         <p className="text-[15px] text-[#1e2228] font-medium">No upcoming classes booked</p>
         <p className="text-[13px] text-[#6b6e68] mt-1 mb-4">See what Heena is teaching next.</p>
         <Link href="/classes" className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-full bg-[#1e2228] text-white text-[13px] font-medium active:bg-[#2e7a3a]">
@@ -143,9 +142,7 @@ export function PortalRecordingsRail({ recordings }: { recordings: PortalClass[]
   if (recordings.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-[#c9d6c9] bg-white/60 p-5 text-center">
-        <span className="mx-auto mb-3 w-11 h-11 rounded-full bg-[#e9f3e9] text-[#1e5f2e] flex items-center justify-center" aria-hidden="true">
-          <PlayCircle className="w-5 h-5" />
-        </span>
+        <MirrorCentredArt className="mx-auto mb-3 w-[92px]" />
         <p className="text-[15px] text-[#1e2228] font-medium">No recordings yet</p>
         <p className="text-[13px] text-[#6b6e68] mt-1">
           {PAYMENTS_ENABLED
@@ -192,9 +189,7 @@ export function PortalMembershipComingSoon() {
   return (
     <div className="rounded-2xl border border-[#edc179]/60 bg-gradient-to-br from-[#fffaf0] to-white p-5">
       <div className="flex items-start gap-3">
-        <span className="w-11 h-11 shrink-0 rounded-full bg-[#f6e7c8] text-[#8c6218] flex items-center justify-center" aria-hidden="true">
-          <Crown className="w-5 h-5" />
-        </span>
+        <LotusArt className="w-[84px] shrink-0 -mt-1" />
         <div>
           <span className="inline-block rounded-full bg-[#edc179] text-[#1e2228] px-2.5 py-0.5 text-[11px] font-semibold mb-1.5">Coming soon</span>
           <p className="text-[16px] text-[#1e2228] font-semibold leading-snug">Membership opens soon</p>

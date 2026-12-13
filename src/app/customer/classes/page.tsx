@@ -2,10 +2,11 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
-import { CalendarDays, Clock, CheckCircle2, PlayCircle, Hourglass, ArrowRight } from 'lucide-react'
+import { Clock, CheckCircle2, PlayCircle, Hourglass, ArrowRight } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { getPortalData, dayParts, fmtDate, fmtTime, fmtWeekday, relativeDay } from '@/lib/portal'
 import { slugOf } from '@/sanity/lib/types'
+import { CalendarArt } from '@/components/atoms/PortalArt'
 import { ClassListTabs } from '@/components/organisms/ClassListTabs'
 
 export const instant = false
@@ -22,9 +23,7 @@ export default async function MyClassesPage({ searchParams }: { searchParams: Pr
 
   const empty = (isPast: boolean) => (
     <div className="rounded-2xl border border-dashed border-[#c9d6c9] bg-white/60 px-5 py-10 text-center">
-      <span className="mx-auto mb-3 w-12 h-12 rounded-full bg-[#e9f3e9] text-[#1e5f2e] flex items-center justify-center" aria-hidden="true">
-        <CalendarDays className="w-5 h-5" />
-      </span>
+      <CalendarArt className="mx-auto mb-4 w-[100px]" />
       <p className="text-[16px] text-[#1e2228] font-medium">{isPast ? 'No past classes yet' : 'No upcoming classes'}</p>
       <p className="text-[13.5px] text-[#6b6e68] mt-1 mb-5 max-w-xs mx-auto">
         {isPast ? 'Classes you join will appear here after they take place.' : 'Join a live class and it will appear here with its date and time.'}

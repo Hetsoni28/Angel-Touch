@@ -100,7 +100,7 @@ export default async function MembershipCheckoutPage({ searchParams }: { searchP
           
           {/* Left Column: Plan Summary */}
           <div>
-            <h2 className="text-[#8a8d87] text-[11px] font-semibold tracking-widest uppercase mb-6">Plan Summary</h2>
+            <h2 className="text-[#5c5a58] text-[11px] font-semibold tracking-widest uppercase mb-6">Plan Summary</h2>
             
             <div className="bg-[#faf8f2] p-6 border border-[#dde7dd] mb-8">
               <h3 className="font-playfair text-2xl text-[#1e2228] mb-2">{sanityPlan.name}</h3>
@@ -125,7 +125,7 @@ export default async function MembershipCheckoutPage({ searchParams }: { searchP
 
           {/* Right Column: Payment */}
           <div className="flex flex-col">
-            <h2 className="text-[#8a8d87] text-[11px] font-semibold tracking-widest uppercase mb-6">Payment</h2>
+            <h2 className="text-[#5c5a58] text-[11px] font-semibold tracking-widest uppercase mb-6">Payment</h2>
             
             <div className="flex-1 flex flex-col justify-center">
               <div className="flex items-center justify-between mb-4 pb-4 border-b border-[#dde7dd]">

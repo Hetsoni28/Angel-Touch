@@ -1,4 +1,5 @@
 import { FadeIn } from '@/components/atoms/FadeIn'
+import { BottleArt, HerbalArt, MortarArt } from '@/components/atoms/SalonArt'
 import Image from 'next/image'
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
@@ -61,7 +62,7 @@ export default function AboutPage() {
         
         <div className="relative z-20 max-w-4xl mx-auto px-6 text-center mt-12 sm:mt-20">
           <FadeIn>
-            <h1 className="text-[11px] font-semibold tracking-[0.25em] uppercase text-[#5c8f60] mb-4 sm:mb-8 block">
+            <h1 className="text-[11px] font-semibold tracking-[0.25em] uppercase text-[#1e5f2e] mb-4 sm:mb-8 block">
               Our Story: Heena Thaker &amp; Angel Touch
             </h1>
             <p
@@ -159,23 +160,24 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
               {
+                art: MortarArt,
                 title: "100% Pure Ingredients",
                 description: "We source only the highest grade botanicals, therapeutic essential oils, cold-pressed oils, and raw clays. No synthetics, no parabens, no compromises."
               },
               {
+                art: BottleArt,
                 title: "Handcrafted Formulations",
                 description: "Our products are formulated in small, fresh batches to ensure maximum potency and preserving the Prana (life force) of the herbs."
               },
               {
+                art: HerbalArt,
                 title: "Holistic Education",
                 description: "We believe in empowering you. Our masterclasses are designed to pass down the sacred art of formulating genuine Ayurvedic care."
               }
             ].map((pillar, index) => (
               <FadeIn key={pillar.title} delay={0.2 + index * 0.1}>
-                <div className="flex flex-col text-center p-12 bg-[#faf8f2] border border-[#dde7dd]/50 hover:border-[#5c8f60]/30 transition-colors duration-500 h-full">
-                  <span className="text-[12px] font-bold tracking-[0.25em] text-[#5c8f60] mb-6 block opacity-80">
-                    0{index + 1}
-                  </span>
+                <div className="at-tile flex flex-col items-center text-center p-9 md:p-10 lg:p-12 bg-[#faf8f2] border border-[#dde7dd]/50 hover:border-[#5c8f60]/30 transition-colors duration-500 h-full">
+                  <pillar.art className="w-[104px] mb-6" />
                   <h3 className="text-[1.4rem] font-medium text-[#1e2228] mb-5" style={{ fontFamily: 'var(--font-heading)' }}>
                     {pillar.title}
                   </h3>
