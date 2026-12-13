@@ -2,20 +2,20 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, Video, User, CreditCard, LogOut, Settings, CalendarDays } from 'lucide-react'
+import { PortalMark, type PortalMarkName } from '@/components/atoms/PortalArt'
 import { logoutAction } from '@/app/actions/auth'
 
 /** Portal navigation. `short` is the label used in the phone tab bar. */
 export const getDashboardNavItems = (isAdmin: boolean) => {
-  const items = [
-    { label: 'Overview', short: 'Home', href: '/customer/dashboard', icon: Home },
-    { label: 'My Classes', short: 'Classes', href: '/customer/classes', icon: CalendarDays },
-    { label: 'Video Library', short: 'Library', href: '/customer/library', icon: Video },
-    { label: 'Billing', short: 'Billing', href: '/customer/billing', icon: CreditCard },
-    { label: 'Profile', short: 'Profile', href: '/customer/profile', icon: User },
+  const items: { label: string; short: string; href: string; mark: PortalMarkName }[] = [
+    { label: 'Overview', short: 'Home', href: '/customer/dashboard', mark: 'home' },
+    { label: 'My Classes', short: 'Classes', href: '/customer/classes', mark: 'calendar' },
+    { label: 'Video Library', short: 'Library', href: '/customer/library', mark: 'recordings' },
+    { label: 'Billing', short: 'Billing', href: '/customer/billing', mark: 'payments' },
+    { label: 'Profile', short: 'Profile', href: '/customer/profile', mark: 'customers' },
   ]
   if (isAdmin) {
-    items.push({ label: 'Admin Studio', short: 'Studio', href: '/studio', icon: Settings })
+    items.push({ label: 'Admin Studio', short: 'Studio', href: '/studio', mark: 'content' })
   }
   return items
 }
@@ -33,7 +33,6 @@ export function DashboardSidebar({ isAdmin = false }: { isAdmin?: boolean }) {
       <nav className="flex flex-col gap-1 sticky top-32 bg-white border border-[#dde7dd] rounded-xl p-2">
         {navItems.map((item) => {
           const active = isNavActive(pathname, item.href)
-          const Icon = item.icon
           return (
             <Link
               key={item.href}
@@ -43,7 +42,7 @@ export function DashboardSidebar({ isAdmin = false }: { isAdmin?: boolean }) {
                 active ? 'bg-[#e9f3e9] text-[#1e5f2e] font-semibold' : 'text-[#4a4846] hover:bg-[#faf8f2] hover:text-[#1e2228]'
               }`}
             >
-              <Icon className="w-[18px] h-[18px] shrink-0" strokeWidth={active ? 2.2 : 1.8} aria-hidden="true" />
+              <PortalMark name={item.mark} className="w-[21px] h-[21px] shrink-0" />
               {item.label}
             </Link>
           )
@@ -55,7 +54,7 @@ export function DashboardSidebar({ isAdmin = false }: { isAdmin?: boolean }) {
               type="submit"
               className="w-full flex items-center gap-3 min-h-[46px] px-4 rounded-lg text-[14px] text-[#4a4846] hover:bg-red-50 hover:text-red-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
             >
-              <LogOut className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
+              <PortalMark name="signout" className="w-[21px] h-[21px]" />
               Sign out
             </button>
           </form>

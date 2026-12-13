@@ -412,3 +412,22 @@ html:has(#at-intro-pending):not([data-intro-open]) :is(.at-hero-word > span, .at
 @keyframes artDab { 0% { transform: translate(-4px, -9px); } 35% { transform: translate(-9px, -2px); } 70% { transform: translate(1px, 2px); } }
 @keyframes artBeat { 40% { transform: scale(1.14); } 70% { transform: scale(0.97); } }
 @keyframes artDrop { 0% { transform: translateY(-12px); } 55% { transform: translateY(0) scale(1.08, 0.9); } 78% { transform: translateY(-2px); } }
+
+/* ── Customer phone menu (organisms/DashboardBottomBar.tsx, moved by lib/pond.ts) ── */
+.at-pond { container-type: inline-size; }
+.at-pond-leaf {
+  position: absolute; left: -29px; width: 58px; height: 58px; margin-top: -25px;
+  transform: translate3d(calc(var(--x) * 100cqw), calc(var(--ride, 0) * -1px), 0) rotate(calc(var(--turn) * 1deg));
+}
+.at-pond-tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  height: 56px; padding: 1px 0 10px; border-radius: 12px;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none;
+}
+.at-pond-tab:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: -3px; }
+.at-pond-mark {
+  width: 25px; height: 25px; stroke-width: 1.5;
+  color: #fff;
+  color: color-mix(in srgb, #1e5f2e calc(var(--lift, 0) * 100%), #fff);
+  transform: translateY(calc(var(--lift, 0) * -21px - var(--ride, 0) * 1px)) rotate(calc(var(--tilt, 0) * 1deg));
+}
