@@ -380,3 +380,23 @@ html:has(#at-intro-pending):not([data-intro-open]) :is(.at-hero-word > span, .at
   .at-hero-photo { transition: none; animation: none; }
   .at-hero-first:not([data-view='photos'] *) { opacity: 1; }
 }
+
+/* ── Customer home drawings (components/atoms/PortalArt.tsx) ─────────────────── */
+:root { --art-line: #1e5f2e; --art-tint: #d5e7d3; --art-paper: #ffffff; --art-gold: #edc179; }
+.at-art-on-green { --art-line: #f3ead6; --art-tint: rgb(255 255 255 / 0.16); --art-paper: #1e5f2e; }
+.at-art { display: block; height: auto; }
+.at-art g, .at-art path { transform-box: view-box; }
+@media (prefers-reduced-motion: no-preference) {
+  .at-tile:is(:hover, :focus-visible) .at-art-sway { transform-origin: 48px 0; animation: artSwing 1.6s ease-in-out; }
+  .at-tile:is(:hover, :focus-visible) .at-art-pour { animation: artDrip 1.1s cubic-bezier(0.5, 0, 0.8, 0.5); }
+  .at-tile:is(:hover, :focus-visible) .at-art-ring { stroke-dasharray: 1; animation: artDraw 0.9s ease-out; }
+  .at-tile:is(:hover, :focus-visible) .at-art-brush { animation: artDab 0.9s ease-out; }
+  .at-tile:is(:hover, :focus-visible) .at-art-play { transform-origin: 54px 35px; animation: artBeat 0.7s ease-out; }
+  .at-tile:is(:hover, :focus-visible) .at-art-pin { transform-origin: 76px 88px; animation: artDrop 0.7s cubic-bezier(0.3, 0, 0.3, 1); }
+}
+@keyframes artSwing { 25% { transform: rotate(2.6deg); } 60% { transform: rotate(-1.8deg); } 85% { transform: rotate(0.7deg); } }
+@keyframes artDrip { 0% { transform: translateY(-9px); opacity: 0; } 30% { opacity: 1; } }
+@keyframes artDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes artDab { 0% { transform: translate(-4px, -9px); } 35% { transform: translate(-9px, -2px); } 70% { transform: translate(1px, 2px); } }
+@keyframes artBeat { 40% { transform: scale(1.14); } 70% { transform: scale(0.97); } }
+@keyframes artDrop { 0% { transform: translateY(-12px); } 55% { transform: translateY(0) scale(1.08, 0.9); } 78% { transform: translateY(-2px); } }

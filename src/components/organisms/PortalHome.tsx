@@ -6,6 +6,7 @@ import { PAYMENTS_ENABLED } from '@/lib/features'
 import { generateWhatsAppLink } from '@/utils/whatsapp'
 import { dayParts, fmtDate, fmtMonthYear, fmtTime, fmtWeekday, inr, relativeDay, type PortalClass } from '@/lib/portal'
 import { AccentTitle } from '@/components/atoms/AccentTitle'
+import { PortalMark, type PortalMarkName } from '@/components/atoms/PortalArt'
 
 /* Customer portal home building blocks. Every value shown comes from the
    customer's real Supabase / Sanity data — empty states say so honestly. */
@@ -19,7 +20,7 @@ export function PortalWelcome({
   memberSince?: string | null
   isMember: boolean
   membershipEnds?: string | null
-  stats: { label: string; value: number; href: string }[]
+  stats: { label: string; value: number; href: string; mark: PortalMarkName }[]
 }) {
   return (
     <section
@@ -27,28 +28,33 @@ export function PortalWelcome({
       className="relative overflow-hidden rounded-2xl text-white p-5 sm:p-7"
       style={{ background: 'linear-gradient(135deg, #1e5f2e 0%, #2a803f 55%, #1e5f2e 100%)' }}
     >
-      {/* soft gold glow — decorative */}
-      <div aria-hidden="true" className="absolute -right-16 -top-20 w-64 h-64 rounded-full bg-[#edc179]/20 blur-3xl pointer-events-none" />
+      {/* Lotus pond after the Pichwai cloth paintings of Rajasthan and Gujarat. The flowers behind
+          the words are green on green; the ivory and gold ones stay on the right. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none bg-cover bg-right-top"
+        style={{ backgroundImage: 'url(/images/lotus-pond.svg)' }}
+      />
 
       <div className="relative">
-        <p className="text-[13px] text-white/75">{greeting},</p>
-        <h1 className="text-[1.9rem] sm:text-[2.3rem] leading-tight mt-0.5" style={{ fontFamily: 'var(--font-heading)' }}>
+        <p className="text-[13px] text-white/90">{greeting},</p>
+        <h1 className="text-[1.9rem] sm:text-[2.3rem] leading-tight mt-0.5 !text-white [text-shadow:0_1px_10px_rgb(23_77_38/0.8)]" style={{ fontFamily: 'var(--font-heading)' }}>
           {firstName}
         </h1>
 
         <div className="flex flex-wrap items-center gap-2 mt-3">
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium ${
-              isMember ? 'bg-[#edc179] text-[#1e2228]' : 'bg-white/15 text-white'
+              isMember ? 'bg-[#edc179] text-[#1e2228]' : 'bg-[#174d26]/75 text-white'
             }`}
           >
-            <Crown className="w-3.5 h-3.5" aria-hidden="true" />
+            <PortalMark name="lotus" className="w-4 h-4" />
             {isMember && membershipEnds
               ? `Member · until ${fmtDate(membershipEnds)}`
               : PAYMENTS_ENABLED ? 'No active membership' : 'Membership coming soon'}
           </span>
           {memberSince && (
-            <span className="text-[12px] text-white/70">With us since {fmtMonthYear(memberSince)}</span>
+            <span className="text-[12px] text-white/90">With us since {fmtMonthYear(memberSince)}</span>
           )}
         </div>
 
@@ -58,10 +64,11 @@ export function PortalWelcome({
             <Link
               key={s.label}
               href={s.href}
-              className="rounded-xl bg-white/10 hover:bg-white/15 active:bg-white/20 transition-colors px-3 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#edc179]"
+              className="relative rounded-xl bg-[#174d26]/75 border border-white/15 hover:bg-[#174d26]/90 active:bg-[#174d26] transition-colors px-3 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#edc179]"
             >
               <dd className="text-[1.6rem] leading-none tabular" style={{ fontFamily: 'var(--font-heading)' }}>{s.value}</dd>
-              <dt className="text-[11px] text-white/75 mt-1.5 leading-tight">{s.label}</dt>
+              <dt className="text-[11px] text-white/85 mt-1.5 leading-tight">{s.label}</dt>
+              <PortalMark name={s.mark} className="absolute right-2.5 top-2.5 w-5 h-5 sm:right-3 sm:top-3 sm:w-6 sm:h-6 text-[#edc179]" />
             </Link>
           ))}
         </dl>

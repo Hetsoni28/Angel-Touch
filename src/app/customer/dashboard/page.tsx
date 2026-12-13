@@ -55,9 +55,9 @@ export default async function DashboardPage() {
         isMember={isMember}
         membershipEnds={membership?.expires_at}
         stats={[
-          { label: upcoming.length === 1 ? 'Upcoming class' : 'Upcoming classes', value: upcoming.length, href: '/customer/classes' },
-          { label: joined.length === 1 ? 'Class joined' : 'Classes joined', value: joined.length, href: '/customer/classes' },
-          { label: recordings.length === 1 ? 'Recording' : 'Recordings', value: recordings.length, href: '/customer/library' },
+          { label: upcoming.length === 1 ? 'Upcoming class' : 'Upcoming classes', value: upcoming.length, href: '/customer/classes', mark: 'upcoming' },
+          { label: joined.length === 1 ? 'Class joined' : 'Classes joined', value: joined.length, href: '/customer/classes', mark: 'joined' },
+          { label: recordings.length === 1 ? 'Recording' : 'Recordings', value: recordings.length, href: '/customer/library', mark: 'recordings' },
         ]}
       />
 

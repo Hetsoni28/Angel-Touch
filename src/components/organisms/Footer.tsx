@@ -112,7 +112,8 @@ export function Footer() {
           {/* Brand */}
           <div className="col-span-2 lg:col-span-4 lg:pr-8">
             <Link href="/" className="inline-block mb-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e7a3a] rounded" aria-label="Angel Touch by Heena Thaker – home">
-              <Image src="/logo.svg" alt="Angel Touch by Heena Thaker" width={220} height={64} className="h-14 w-auto" loading="lazy" />
+              {/* Same file as the header logo, so eager costs nothing; "lazy" here set off a false LCP warning */}
+              <Image src="/logo.svg" alt="Angel Touch by Heena Thaker" width={220} height={64} className="h-14 w-auto" loading="eager" />
             </Link>
             <p className="text-[14px] text-[#4a4846] leading-[1.75] max-w-sm mb-8">
               A women-only Ayurvedic salon and beauty academy founded by Heena Thaker: skin and
