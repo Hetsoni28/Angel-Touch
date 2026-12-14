@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/supabase/auth'
 import { getEmailsByUserId } from '@/lib/supabase/userEmails'
 import { connection } from 'next/server'
 import { AdminEmptyRow, AdminHeader } from '@/components/organisms/AdminBlocks'
@@ -17,6 +18,7 @@ type CustomerRow = {
 
 export default async function AdminCustomersPage() {
   await connection()
+  await requireAdmin()
   const supabase = await createClient()
 
   // Fetch profiles with memberships and enrollments

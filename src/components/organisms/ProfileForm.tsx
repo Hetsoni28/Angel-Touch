@@ -36,7 +36,8 @@ export function ProfileForm({ initialData }: { initialData: { full_name: string 
             name="fullName"
             type="text"
             autoComplete="name"
-            defaultValue={initialData.full_name || ''}
+            defaultValue={state.values?.fullName ?? initialData.full_name ?? ''}
+            maxLength={80}
             required
             aria-required="true"
             className={field}
@@ -51,7 +52,8 @@ export function ProfileForm({ initialData }: { initialData: { full_name: string 
             type="tel"
             inputMode="tel"
             autoComplete="tel"
-            defaultValue={initialData.phone || ''}
+            defaultValue={state.values?.phone ?? initialData.phone ?? ''}
+            maxLength={25}
             placeholder="+91 98765 43210"
             className={field}
           />

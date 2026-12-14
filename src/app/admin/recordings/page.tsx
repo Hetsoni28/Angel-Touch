@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/supabase/auth'
 import { connection } from 'next/server'
 import { AdminEmptyRow, AdminHeader } from '@/components/organisms/AdminBlocks'
 import { MirrorArt, MirrorCentredArt } from '@/components/atoms/PortalArt'
@@ -8,6 +9,7 @@ export const instant = false
 
 export default async function AdminRecordingsPage() {
   await connection()
+  await requireAdmin()
   const supabase = await createClient()
 
   // 1. Fetch all masterclasses from Sanity (the "Recordings")

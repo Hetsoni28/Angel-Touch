@@ -10,6 +10,7 @@
  *  - Role is ALWAYS read from the database — never from client claims or JWT.
  */
 
+import { cache } from 'react'
 import { createClient, createServiceClient } from './server'
 import { redirect } from 'next/navigation'
 import type { Profile } from './types'
@@ -77,8 +78,12 @@ export async function requireAuth(redirectTo = '/login') {
  * Ensures the user is authenticated AND has ADMIN role.
  * - Unauthenticated → redirect to /login (handled by middleware first)
  * - Authenticated but NOT admin → redirect to /403 Forbidden
+ *
+ * Call it in every admin page as well as the layout: a layout is not re-run on
+ * client navigation, so it can't be the only check. cache() makes the second
+ * call in the same request free.
  */
-export async function requireAdmin() {
+export const requireAdmin = cache(async () => {
   const user = await requireAuth()
   const profile = await getCurrentProfile()
 
@@ -87,7 +92,7 @@ export async function requireAdmin() {
   }
 
   return { user, profile }
-}
+})
 
 // ── Admin management (service-role only) ─────────────────────
 

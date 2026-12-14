@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/supabase/auth'
 import { getEmailsByUserId } from '@/lib/supabase/userEmails'
 import { connection } from 'next/server'
 import { AdminEmptyRow, AdminHeader } from '@/components/organisms/AdminBlocks'
@@ -10,6 +11,7 @@ export const instant = false
 
 export default async function AdminPaymentsPage() {
   await connection()
+  await requireAdmin()
   const supabase = await createClient()
 
   const { data: payments } = await supabase

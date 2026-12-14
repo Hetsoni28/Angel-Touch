@@ -6,7 +6,7 @@
  * is why the admin tables used to come back empty.
  *
  * This reads emails through the service-role client, so it must only be
- * called from server code behind requireAdmin() (the admin layout does this).
+ * called from server code behind requireAdmin() (every admin page does this).
  */
 import { createServiceClient } from './server'
 

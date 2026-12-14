@@ -32,6 +32,31 @@ export type AuthActionResult = {
   fieldErrors?: Record<string, string[]>
 }
 
+// ── Errors ────────────────────────────────────────────────────
+
+/** Turns a Supabase auth error into plain words; the original goes to the server log only. */
+function friendlyAuthError(error: { name: string; message: string; code?: string }): string {
+  switch (error.code) {
+    case 'over_email_send_rate_limit':
+    case 'over_request_rate_limit':
+      return 'Too many attempts. Please wait a few minutes and try again.'
+    case 'same_password':
+      return 'Your new password must be different from your old one.'
+    case 'weak_password':
+      return 'Please choose a stronger password.'
+    case 'email_address_invalid':
+      return 'Please enter a valid email address'
+    case 'session_not_found':
+    case 'session_expired':
+      return 'This reset link has expired. Please request a new one.'
+  }
+  if (error.name === 'AuthSessionMissingError') {
+    return 'This reset link has expired. Please request a new one.'
+  }
+  console.error('[Auth]', error.code ?? error.name, error.message)
+  return 'Something went wrong. Please try again.'
+}
+
 // ── Register ──────────────────────────────────────────────────
 
 /**
@@ -89,7 +114,7 @@ export async function registerAction(
         error: 'An account with this email already exists. Please sign in.',
       }
     }
-    return { success: false, error: error.message }
+    return { success: false, error: friendlyAuthError(error) }
   }
 
   // Don't redirect immediately — user must verify email first
@@ -205,7 +230,7 @@ export async function forgotPasswordAction(
   })
 
   if (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: friendlyAuthError(error) }
   }
 
   return {
@@ -241,7 +266,7 @@ export async function resetPasswordAction(
   })
 
   if (error) {
-    return { success: false, error: error.message }
+    return { success: false, error: friendlyAuthError(error) }
   }
 
   redirect('/login?reset=success')

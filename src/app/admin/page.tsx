@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/supabase/auth'
 import { connection } from 'next/server'
 import { AdminStats, AdminWelcome } from '@/components/organisms/AdminBlocks'
 import { BahiArt, BatwaArt, GajraArt } from '@/components/atoms/AdminArt'
@@ -8,6 +9,7 @@ export const instant = false
 
 export default async function AdminDashboardPage() {
   await connection()
+  await requireAdmin()
   const supabase = await createClient()
 
   // Fetch quick stats
