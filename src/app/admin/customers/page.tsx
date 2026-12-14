@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/supabase/auth'
 import { getEmailsByUserId } from '@/lib/supabase/userEmails'
@@ -42,13 +43,14 @@ export default async function AdminCustomersPage() {
       <AdminHeader title="Customers" description="Manage your registered users and their access." art={customers?.length ? GajraArt : undefined} />
 
       <div className="@container bg-white border border-[#dde7dd] rounded-2xl overflow-x-auto">
-        <table className="w-full text-left text-[13px] text-[#5c5a58] min-w-[650px]">
+        <table className="w-full text-left text-[13px] text-[#5c5a58] min-w-[760px]">
           <thead className="text-[10px] font-bold tracking-widest uppercase text-[#8a8d87] bg-[#faf8f2] border-b border-[#dde7dd]">
             <tr>
               <th className="px-6 py-4">Customer</th>
               <th className="px-6 py-4">Registration Date</th>
               <th className="px-6 py-4">Membership Status</th>
-              <th className="px-6 py-4">Classes Purchased</th>
+              <th className="px-6 py-4">Classes</th>
+              <th className="px-6 py-4"><span className="sr-only">Access</span></th>
             </tr>
           </thead>
           <tbody>
@@ -57,7 +59,7 @@ export default async function AdminCustomersPage() {
               const activeMembership = customer.memberships?.find((m) => m.status === 'active' && !!m.expires_at && new Date(m.expires_at) > new Date())
               const membershipStatus = activeMembership ? 'Active' : 'Inactive'
 
-              // Calculate Classes Purchased
+              // Classes they can watch: paid online or given by an admin
               const confirmedClasses = customer.class_enrollments?.filter((e) => e.status === 'confirmed').length || 0
 
               return (
@@ -78,11 +80,16 @@ export default async function AdminCustomersPage() {
                   <td className="px-6 py-4 font-semibold text-[#1e2228]">
                     {confirmedClasses} {confirmedClasses === 1 ? 'Class' : 'Classes'}
                   </td>
+                  <td className="px-6 py-3 text-right">
+                    <Link href={`/admin/customers/${customer.id}`} className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl border border-[#1e5f2e]/30 text-[13px] font-semibold text-[#1e5f2e] whitespace-nowrap hover:bg-[#1e5f2e] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e7a3a] focus-visible:ring-offset-2">
+                      Give access<span className="sr-only"> to {customer.full_name || emails[customer.id]}</span>
+                    </Link>
+                  </td>
                 </tr>
               )
             })}
             {(!customers || customers.length === 0) && (
-              <AdminEmptyRow colSpan={4} text="No customers found." art={GajraArt} />
+              <AdminEmptyRow colSpan={5} text="No customers found." art={GajraArt} />
             )}
           </tbody>
         </table>

@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/supabase/auth'
 import { getEmailsByUserId } from '@/lib/supabase/userEmails'
@@ -37,6 +38,14 @@ export default async function AdminEnrollmentsPage() {
   const enrollments = data as unknown as EnrollmentRow[] | null
   const emails = await getEmailsByUserId((enrollments ?? []).map((e) => e.user_id))
 
+  // Only a class with an online payment is shown as paid. The rest were given by an admin.
+  const { data: payments } = await supabase
+    .from('payments')
+    .select('user_id, reference_id')
+    .eq('payment_type', 'class_enrollment')
+    .eq('status', 'succeeded')
+  const paidOnline = new Set((payments ?? []).map((p) => `${p.user_id} ${p.reference_id}`))
+
   // Fetch all masterclasses from Sanity to map names and prices
   const masterclasses = await client.fetch<{ _id: string; title: string; price?: number }[]>(`*[_type == "masterclass"] { _id, title, price }`)
   const classMap = masterclasses.reduce<Record<string, { title: string; price?: number }>>((acc, curr) => {
@@ -54,7 +63,7 @@ export default async function AdminEnrollmentsPage() {
             <tr>
               <th className="px-6 py-4">Customer</th>
               <th className="px-6 py-4">Class</th>
-              <th className="px-6 py-4">Purchase Date</th>
+              <th className="px-6 py-4">Date</th>
               <th className="px-6 py-4">Payment</th>
               <th className="px-6 py-4">Status</th>
             </tr>
@@ -68,7 +77,7 @@ export default async function AdminEnrollmentsPage() {
               return (
                 <tr key={enrollment.id} className="border-b border-[#dde7dd] hover:bg-[#faf8f2] transition-colors">
                   <td className="px-6 py-4">
-                    <p className="font-semibold text-[#1e2228]">{enrollment.profiles?.full_name || 'Unknown'}</p>
+                    <Link href={`/admin/customers/${enrollment.user_id}`} className="font-semibold text-[#1e2228] underline decoration-[#1e5f2e]/35 underline-offset-4 hover:decoration-[#1e5f2e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e7a3a] rounded-sm">{enrollment.profiles?.full_name || 'Unknown'}</Link>
                     <p className="text-[#8a8d87] text-[11px]">{emails[enrollment.user_id]}</p>
                   </td>
                   <td className="px-6 py-4 font-medium text-[#1e2228] max-w-[200px] truncate" title={title}>
@@ -76,8 +85,12 @@ export default async function AdminEnrollmentsPage() {
                   </td>
                   <td className="px-6 py-4">{new Date(enrollment.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
                   <td className="px-6 py-4">
-                    {enrollment.status === 'confirmed' ? (
+                    {enrollment.status === 'confirmed' && paidOnline.has(`${enrollment.user_id} ${enrollment.class_id}`) ? (
                       <span className="text-[#1e5f2e] font-semibold">₹{price} Paid</span>
+                    ) : enrollment.status === 'confirmed' ? (
+                      <span className="text-[#5c5a58]">Not paid online</span>
+                    ) : enrollment.status === 'cancelled' ? (
+                      <span className="text-[#5c5a58]">None</span>
                     ) : (
                       <span className="text-[#8a8d87] italic">Pending</span>
                     )}

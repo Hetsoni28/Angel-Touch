@@ -186,6 +186,7 @@
 .au-switch:has(a:last-child[aria-current]):not(:has(a:not(:last-child) [data-pending='true'])) .au-switch-thumb,
 .au-switch:has(a:last-child [data-pending='true']) .au-switch-thumb { transform: translateX(100%); }
 .au-switch a { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; font-size: 15.5px; font-weight: 600; color: #4a4846; transition: color 0.25s ease; }
+@media (max-width: 345px) { .au-switch a { font-size: 14px; } }
 .au-switch a:is(:hover, [aria-current]) { color: #1e5f2e; }
 .au-switch a:focus-visible { outline: 2px solid #2e7a3a; outline-offset: 2px; }
 .au-switch:has([data-pending='true']) ~ .au-view { opacity: 0.4; }
