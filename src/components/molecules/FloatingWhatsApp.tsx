@@ -1,20 +1,12 @@
 'use client'
 
 import { usePathname } from 'next/navigation'
+import { isAuthPage, isSignedInArea } from '@/lib/shell'
 import { generateWhatsAppLink } from '@/utils/whatsapp'
 
 export function FloatingWhatsApp() {
   const pathname = usePathname()
-  if (
-    !pathname ||
-    pathname.startsWith('/studio') ||
-    pathname.startsWith('/dashboard') ||
-    pathname.startsWith('/customer') ||
-    pathname.startsWith('/admin') ||
-    pathname.startsWith('/account')
-  ) {
-    return null
-  }
+  if (!pathname || isSignedInArea(pathname) || isAuthPage(pathname)) return null
 
   return (
     <a

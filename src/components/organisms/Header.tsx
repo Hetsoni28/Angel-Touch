@@ -1,6 +1,7 @@
 'use client'
 
 import { usePathname } from 'next/navigation'
+import { isAuthPage } from '@/lib/shell'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
@@ -145,7 +146,7 @@ export function Header() {
     setMobileOpen((o) => !o)
   }
 
-  if (pathname.startsWith('/studio')) return null
+  if (pathname.startsWith('/studio') || isAuthPage(pathname)) return null
   // Customer portal on phones uses its own app bar (see customer/layout.tsx)
   const inPortal = pathname.startsWith('/customer')
 

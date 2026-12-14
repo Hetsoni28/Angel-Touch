@@ -199,6 +199,13 @@ p, li, blockquote { text-wrap: pretty; }
   box-shadow: 0 18px 40px -28px rgb(30 34 40 / 0.35);
 }
 
+/* Guest reviews: one row across the whole screen that moves by itself (molecules/ReviewRail) */
+.review-rail { position: relative; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding-block: 4px 8px; }
+.review-rail::-webkit-scrollbar { display: none; }
+.review-rail > ul { display: flex; flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) { .review-rail > ul[aria-hidden] { display: none; } }
+.review-rail li { width: min(80vw, 400px); margin-left: 1.5rem; flex-shrink: 0; }
+
 /* Thin gold frame set slightly off a photo — an editorial print detail. */
 .offset-frame { position: relative; isolation: isolate; }
 .offset-frame::before {

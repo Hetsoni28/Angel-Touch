@@ -21,7 +21,7 @@ export default async function LoginPage() {
   if (user) redirect('/account')
 
   return (
-    <Suspense fallback={<div className="py-12 text-center text-xs tracking-widest uppercase text-[#8a8d87]">Loading...</div>}>
+    <Suspense fallback={null}>
       <LoginForm />
     </Suspense>
   )

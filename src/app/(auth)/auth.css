@@ -1,0 +1,251 @@
+/* Sign-in pages: the pond and the doorway (organisms/AuthWindow.tsx), the butterfly and
+   the form parts. "Reduce motion" is handled in globals.css, which cuts every animation short. */
+
+/* ── Where things are ──
+   Phones: the scene shows above the door and beside it. Desktop: the door stands on the
+   right and the pond has the rest. Everything is placed from these few numbers. */
+.aw-page {
+  --door-top: clamp(76px, 100svh - 640px, 236px);  /* what the longest form leaves over */
+  --gap: clamp(11px, 2.1svh, 14px); --field: 50px; --title: clamp(1.75rem, 4.7svh, 2.1rem);
+  --hz: calc(var(--door-top) * 0.68);      /* horizon */
+  --scene: calc(var(--door-top) + 70px);   /* how much of the scene is in the open */
+  --sun-x: 73%; --sun-size: clamp(60px, var(--door-top) * 0.48, 112px); --climb: calc(var(--door-top) * 0.45);
+  --lotus-x: 25%; --lotus-y: calc(var(--door-top) + 52px); --lotus-w: min(51vw, var(--door-top) * 1.02, 224px);
+  --hang: 0.5; --lamp-x: 50%;
+  --bank: min(23vw + 72px, 400px - 50vw);  /* brings the chhatri under the sun */
+  position: relative; isolation: isolate; min-height: 100svh; display: flex; flex-direction: column; overflow-x: clip;
+  padding: var(--door-top) 10px 0; background: #2e7a3a;
+}
+@media (min-width: 640px) {
+  .aw-page { --door-top: clamp(76px, 100svh - 760px, 360px); --gap: clamp(11px, 2.1svh, 22px); --field: clamp(48px, 6.4svh, 56px); --title: clamp(1.75rem, 4.7svh, 2.7rem); --sun-size: 170px; --climb: 170px; --lotus-x: 18%; --lotus-y: calc(var(--door-top) + 130px); --lotus-w: 300px; --hang: 0.72; --scene: 100vh; --bank: 0px; }
+}
+@media (min-width: 1024px), (min-width: 760px) and (max-height: 560px) {
+  .aw-page {
+    --door-top: clamp(22px, 5vh, 70px); --hz: 58vh; --scene: 100vh;
+    --sun-x: 40%; --sun-size: clamp(150px, 17vw, 300px); --climb: 40vh;
+    --lotus-x: 25%; --lotus-y: 87vh; --lotus-w: min(43vw, 74vh); --hang: 0.95; --lamp-x: 30%;
+    padding-inline: 0 clamp(24px, 7vw, 150px); align-items: flex-end;
+  }
+}
+@media (min-width: 760px) and (max-height: 560px) { .aw-page { --hang: 0.5; } }
+@media (max-width: 1023px) and (max-height: 720px) { .aw-page { --hang: 0.4; } }
+
+/* ── Colours by time of day ── */
+.aw {
+  --aw-line: #1e5f2e; --aw-paper: #fffdf7; --aw-tint: #d5e7d3; --aw-gold: #edc179;
+  --aw-sky: #f7e6c3; --aw-band: #fcf3df; --aw-sun: #edc179; --aw-far: #b3cfaa; --aw-water: #2e7a3a;
+  --aw-pad: #8dbb8c; --aw-shade: #1e5f2e;
+  position: fixed; inset: 0 0 auto; height: 100lvh; overflow: hidden; z-index: -1; pointer-events: none;
+  background: var(--aw-water); transition: background-color 1.3s ease;
+}
+.aw[data-mood='day'] { --aw-sky: #d9ead6; --aw-band: #eef6ec; --aw-sun: #f2cd8d; --aw-far: #9cc29b; --aw-water: #2a803f; }
+.aw[data-mood='night'] {
+  --aw-line: #0a2a14; --aw-sky: #154822; --aw-band: #1d5a2d; --aw-sun: #f6e7c8; --aw-far: #0f3a1b; --aw-water: #103c1d;
+  --aw-pad: #3f7d4b; --aw-shade: #0a2a14; --aw-tint: #5c8f60; --aw-paper: #f3ead6;
+}
+.aw[data-mood='dawn'] { --aw-sky: #f0c987; --aw-band: #f8e0b3; --aw-sun: #fff6e2; --aw-far: #7fae82; --aw-water: #27683a; --aw-pad: #74a877; }
+
+.aw svg { display: block; overflow: visible; }
+.aw :is(path, circle, ellipse) { transition: fill 1.3s ease, stroke 1.3s ease; }
+.aw-band { fill: var(--aw-band); }
+.aw-disc { fill: var(--aw-sun); }
+.aw-far { fill: var(--aw-far); }
+.aw-shade { fill: var(--aw-shade); opacity: 0.45; }
+.aw-pad, .aw-leaf { fill: var(--aw-pad); }
+.aw-paper { fill: var(--aw-paper); }
+.aw-tint { fill: var(--aw-tint); }
+.aw-gold { fill: var(--aw-gold); }
+.aw-flame { fill: #ffdf9b; }
+
+/* ── Sky ── */
+.aw-skybox { position: absolute; inset: 0 0 auto; height: var(--hz); overflow: hidden; background: var(--aw-sky); transition: background-color 1.3s ease; border-bottom: 2px solid var(--aw-line); }
+.aw-cloud { position: absolute; left: 0; bottom: 0; width: 100%; height: 46%; }
+.aw-bank { position: absolute; left: calc(50% + var(--bank, 0px)); bottom: -1px; width: 100%; height: max(62px, 7.75vw); transform: translateX(calc(-50% + var(--look, 0) * -10px)); transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.3, 1); }
+.aw-sun { position: absolute; left: var(--sun-x); bottom: 0; width: 0; height: 0; transform: translate(calc(var(--look, 0) * -22px), calc(var(--sun-size) * 0.36 - var(--sun) * var(--climb))); transition: transform 2s cubic-bezier(0.4, 0, 0.15, 1); }
+.aw-sunart { position: absolute; width: var(--sun-size); height: var(--sun-size); left: calc(var(--sun-size) / -2); top: calc(var(--sun-size) / -2); }
+.aw-birds { position: absolute; left: 0; top: 46%; width: calc(64px * var(--hang) + 14px); opacity: 0; transition: opacity 1s ease; }
+:is([data-mood='morning'], [data-mood='day']) .aw-birds { opacity: 0.8; }
+
+/* ── Water ── */
+.aw-waterbox { position: absolute; inset: var(--hz) 0 0; overflow: hidden; }
+.aw-ripples { position: absolute; left: -10%; top: 0; width: 120%; height: 100%; opacity: 0.3; }
+.aw-ripples path { stroke: #fff; }
+.aw-glint { position: absolute; left: var(--sun-x); top: 0; width: calc(var(--sun-size) * 0.95); margin-left: calc(var(--sun-size) * -0.475); }
+.aw-thing { position: absolute; transform: translateX(calc(-50% + var(--look, 0) * 8px)); transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.3, 1); }
+.aw-near { transform: translateX(calc(-50% + var(--look, 0) * 26px)); }
+
+.aw-p1 { left: 52%; top: calc(var(--hz) + 12px); width: 62px; }
+.aw-p2 { left: 92%; top: calc(var(--door-top) + 10px); width: 92px; }
+.aw-b1 { left: 93%; top: calc(var(--door-top) - 26px); width: 26px; }
+.aw-p3 { left: 3%; top: calc(var(--door-top) + 40px); width: 104px; }
+.aw .aw-p4, .aw .aw-b2 { display: none; }
+@media (min-width: 640px) {
+  .aw-p1 { width: 96px; top: calc(var(--hz) + 26px); } .aw-p2 { width: 170px; left: 94%; top: calc(var(--door-top) + 120px); } .aw-b1 { width: 44px; left: 95%; top: calc(var(--door-top) + 62px); }
+  .aw-p3 { width: 210px; left: 2%; top: 88vh; } .aw .aw-p4 { display: block; width: 190px; left: 97%; top: 84vh; }
+}
+@media (min-width: 1024px), (min-width: 760px) and (max-height: 560px) {
+  .aw-p1 { left: 7%; top: 66vh; width: 9vw; } .aw-p2 { left: 49%; top: 73vh; width: 11vw; } .aw-b1 { left: 49.5%; top: calc(73vh - 5.1vw); width: 3.4vw; }
+  .aw-p3 { left: 5%; top: 86vh; width: 17vw; } .aw .aw-p4 { display: block; left: 47%; top: 89vh; width: 16vw; } .aw .aw-b2 { display: block; left: 98%; top: 70vh; width: 4vw; }
+}
+
+/* ── The flower ── */
+.aw-flower { position: absolute; left: var(--lotus-x); top: var(--lotus-y); width: 0; height: 0; }
+.aw .aw-lotus { position: absolute; bottom: 0; left: calc(var(--lotus-w) / -2); width: var(--lotus-w); clip-path: inset(-60% -40% 0 -40%); }
+.aw-petal { transform-origin: 0 0; transition: transform 1.15s cubic-bezier(0.34, 1.35, 0.5, 1); }
+.aw-misprint .aw-petal { transition: transform 1.15s cubic-bezier(0.34, 1.35, 0.5, 1), fill 1.3s ease; }
+.aw-vein { transition: opacity 0.7s ease; }
+.aw-rise { transition: transform 1.5s cubic-bezier(0.3, 1.2, 0.4, 1); }
+.aw-stamens { transition: opacity 0.6s ease 0.35s; }
+.aw-ring { position: absolute; width: calc(var(--lotus-w) * 0.5); left: calc(var(--lotus-w) * -0.25); top: calc(var(--lotus-w) * -0.0625); }
+.aw-ring ellipse { stroke: #fff; }
+
+/* ── The boat, the fireflies, the garlands ── */
+.aw-boat { position: absolute; left: 0; top: 0; width: calc(var(--lotus-w) * 0.5); opacity: 0; transform: translate(-60vw, calc(var(--lotus-y) - 50%)); }
+.aw-boat.is-sent { opacity: 1; transform: translate(calc(var(--sun-at, 73vw) - 50%), calc(var(--hz) - 34%)) scale(0.34); transition: transform 8s cubic-bezier(0.25, 0.5, 0.35, 1), opacity 0.3s; }
+@media (min-width: 1024px), (min-width: 760px) and (max-height: 560px) { .aw-boat { --sun-at: 40vw; } }
+.aw-halo { fill: #ffdf9b; opacity: 0; transition: opacity 1.4s ease; }
+.aw-nightonly { opacity: 0; transition: opacity 0.8s ease 0.6s; }
+[data-mood='night'] .aw-halo { opacity: 0.2; }
+[data-mood='night'] .aw-nightonly { opacity: 1; }
+.aw-flies { opacity: 0; transition: opacity 1.4s ease; }
+[data-mood='night'] .aw-flies { opacity: 1; }
+.aw-flies i { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * var(--scene)); width: 5px; height: 5px; border-radius: 50%; background: #ffdf9b; }
+.aw-toran { position: absolute; left: 0; top: -3px; width: 100%; height: 40px; transform: scale(var(--hang)); transform-origin: 50% 0; }
+.aw .aw-toran { width: calc(100% / var(--hang)); left: calc((100% - 100% / var(--hang)) / 2); }
+.aw-hang { position: absolute; top: -2px; width: 0; transform: scale(var(--hang)); transform-origin: 0 0; }
+.aw-hang > svg { transform-origin: 50% 0; translate: -50% 0; }
+.aw-lamp { left: var(--lamp-x); }
+@media (max-width: 1023px) { .aw-wide { display: none; } }
+
+/* ── The doorway ── */
+.aw-door { position: relative; flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 520px; margin-inline: auto; }
+.aw-arch { display: block; width: 100%; height: auto; overflow: visible; }
+.aw-arch .aw-drawn { stroke-dasharray: 1; }
+.aw-doorbody {
+  position: relative; flex: 1; display: flex; flex-direction: column; margin-top: -2px; padding: 0 26px clamp(14px, 2.4svh, 26px);
+  background: var(--neutral-ivory); border-inline: 2px solid var(--art-line); box-shadow: 6px 0 0 var(--art-gold);
+}
+.aw-doorbody::before { content: ''; position: absolute; inset: 0 10px; border-inline: 1px solid var(--art-line); pointer-events: none; }
+.aw-doorbody > * { position: relative; }
+.aw-logo { align-self: center; margin-top: -60px; }  /* the logo stands inside the arch, the switch starts under it */
+@media (max-width: 345px) { .aw-logo { margin-top: -50px; } .aw-logo img { height: 42px; } }
+@media (min-width: 640px) { .aw-doorbody { padding-inline: 52px; } }
+@media (min-width: 1024px), (min-width: 760px) and (max-height: 560px) { .aw-door { width: 500px; margin-inline: 0; } }
+
+/* ── Always moving, slowly ── */
+@media (prefers-reduced-motion: no-preference) {
+  .aw-sway { animation: awSway 7s ease-in-out infinite alternate; }
+  .aw-drift { animation: awDrift 9s ease-in-out infinite alternate; }
+  .aw-near .aw-drift { animation-duration: 12s; animation-delay: -5s; }
+  .aw-swing { animation: awSwing calc(4.4s + var(--i) * 0.3s) ease-in-out calc(var(--i) * -0.9s) infinite alternate; }
+  .aw-rays { animation: awTurn 140s linear infinite; }
+  .aw-cloud { animation: awCloud 24s ease-in-out infinite alternate; }
+  .aw-glint path { transform-box: fill-box; transform-origin: 50% 50%; animation: awGlint calc(2.6s + var(--i) * 0.33s) ease-in-out calc(var(--i) * -0.7s) infinite alternate; }
+  .aw-ripples { animation: awRipple 7s ease-in-out infinite alternate; }
+  .aw-ring ellipse { transform-box: fill-box; transform-origin: 50% 50%; animation: awRing 3.8s ease-out infinite; }
+  .aw-bob { animation: awBob 3.4s ease-in-out infinite alternate; }
+  .aw-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: awFlame 0.9s ease-in-out infinite alternate; }
+  .aw-flies i { animation: awFly calc(5s + var(--i) * 0.6s) ease-in-out calc(var(--i) * -1.3s) infinite alternate; }
+  .aw-birds { animation: awBirds 46s linear infinite; }
+
+  /* Arriving */
+  .aw-drawn { animation: awDraw 1.7s cubic-bezier(0.5, 0, 0.2, 1) both; }
+  .aw-hang { animation: awDrop 1s cubic-bezier(0.3, 1.3, 0.5, 1) calc(0.3s + var(--i) * 0.07s) both; }
+}
+.aw-birds { transform: translate(34vw, 0); }
+@keyframes awSway { from { transform: rotate(-1.5deg); } to { transform: rotate(1.8deg); } }
+@keyframes awDrift { from { transform: translate(-5px, 0); } to { transform: translate(6px, 2px); } }
+@keyframes awSwing { from { transform: rotate(-2.6deg); } to { transform: rotate(2.6deg); } }
+@keyframes awTurn { to { transform: rotate(360deg); } }
+@keyframes awCloud { from { transform: scaleX(1.08) translateX(-3%); } to { transform: scaleX(1.08) translateX(3%); } }
+@keyframes awGlint { from { transform: scaleX(0.62) translateX(-5px); } to { transform: scaleX(1) translateX(5px); } }
+@keyframes awRipple { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
+@keyframes awRing { from { transform: scale(0.5); opacity: 0.7; } to { transform: scale(4.2); opacity: 0; } }
+@keyframes awBob { from { transform: translateY(-2px) rotate(-2deg); } to { transform: translateY(3px) rotate(2.4deg); } }
+@keyframes awFlame { from { transform: scale(0.92, 1) skewX(-3deg); } to { transform: scale(1.04, 1.12) skewX(4deg); } }
+@keyframes awFly { 0% { transform: translate(0, 0); opacity: 0.15; } 45% { opacity: 1; } 100% { transform: translate(26px, -34px); opacity: 0.3; } }
+@keyframes awBirds { from { transform: translate(-10vw, 30px); } to { transform: translate(104vw, -40px); } }
+@keyframes awDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes awDrop { from { transform: scale(var(--hang), 0); } to { transform: scale(var(--hang)); } }
+
+/* ── Butterfly ── */
+.aw-butterfly { position: absolute; left: 0; top: 0; z-index: 5; width: 0; height: 0; opacity: 0; pointer-events: none; will-change: transform; }
+.aw-butterfly > div { position: absolute; width: 46px; left: -23px; bottom: -14px; }
+@media (max-width: 1023px) { .aw-butterfly > div { width: 38px; left: -19px; bottom: -11px; } }
+
+/* ── The form ── */
+.au-view { margin-block: auto; padding-block: var(--gap); transition: opacity 0.2s ease; }
+.au-form { display: flex; flex-direction: column; gap: var(--gap); }
+.au-head { margin-bottom: calc(var(--gap) * 1.15); }
+.au-head h1 { font-size: var(--title); }
+@media (max-height: 780px), (max-width: 639px) and (max-height: 900px) { .au-brief { display: none; } }
+
+/* Sign in | Create account: the white tab slides across as soon as it is tapped */
+.au-switch { display: grid; grid-template-columns: 1fr 1fr; margin-top: 10px; padding: 4px; border-radius: 14px; background: #e6eee2; isolation: isolate; }
+.au-switch-thumb { position: absolute; z-index: -1; inset: 4px 50% 4px 4px; border-radius: 10px; background: #fff; border: 1.5px solid #1e5f2e; box-shadow: 2px 2px 0 var(--art-gold); transition: transform 0.45s cubic-bezier(0.3, 1.25, 0.45, 1); }
+.au-switch:has(a:last-child[aria-current]):not(:has(a:not(:last-child) [data-pending='true'])) .au-switch-thumb,
+.au-switch:has(a:last-child [data-pending='true']) .au-switch-thumb { transform: translateX(100%); }
+.au-switch a { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; font-size: 15.5px; font-weight: 600; color: #4a4846; transition: color 0.25s ease; }
+.au-switch a:is(:hover, [aria-current]) { color: #1e5f2e; }
+.au-switch a:focus-visible { outline: 2px solid #2e7a3a; outline-offset: 2px; }
+.au-switch:has([data-pending='true']) ~ .au-view { opacity: 0.4; }
+
+.au-in { animation: auIn 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.12s + var(--i, 0) * 0.07s) both; }
+@keyframes auIn { from { opacity: 0; transform: translateY(16px); } }
+.au-word { display: inline-block; overflow: hidden; vertical-align: bottom; padding: 0.06em 0.06em 0.16em; margin: -0.06em -0.06em -0.16em; }
+.au-word > span { display: inline-block; animation: auWord 0.95s cubic-bezier(0.2, 0.9, 0.25, 1) calc(0.1s + var(--i, 0) * 0.08s) both; }
+@keyframes auWord { from { transform: translateY(112%) rotate(5deg); } }
+
+/* A stem grows along the box in use, and puts out two leaves at the end */
+.au-box { position: relative; }
+.au-input {
+  display: block; width: 100%; height: var(--field); padding: 0 16px; border-radius: 14px;
+  border: 1px solid #cfdccf; background: #fff; color: var(--text-heading); font-size: 16px;
+  transition: border-color 0.25s ease;
+}
+.au-input:hover { border-color: #a9c4a8; }
+.au-input:focus-visible { outline: 2px solid #2e7a3a; outline-offset: 1px; border-color: #2e7a3a; }
+.au-input[aria-invalid='true'] { border-color: #b42318; }
+.au-input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset !important; }
+.au-stem { position: absolute; left: 16px; right: 32px; bottom: -1px; height: 2px; border-radius: 2px; background: #2e7a3a; transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.65s cubic-bezier(0.5, 0, 0.15, 1), background-color 0.25s ease; }
+.au-sprout { position: absolute; right: 13px; bottom: -8px; width: 22px; transform: scale(0) rotate(-40deg); transform-origin: 8% 72%; transition: transform 0.25s ease; }
+.au-box:is(:focus-within, [data-done='true']) .au-stem { transform: scaleX(1); }
+.au-box:is(:focus-within, [data-done='true']) .au-sprout { transform: none; transition: transform 0.6s cubic-bezier(0.3, 1.8, 0.5, 1) 0.42s; }
+.au-box[data-bad='true'] .au-stem { background: #b42318; }
+.au-box[data-bad='true'] .au-sprout { transform: scale(0); }
+.au-sprout path { transition: fill 0.4s ease; }
+.au-box[data-done='true'] .au-sprout path { fill: #edc179; }
+.au-shake { animation: auShake 0.5s ease; }
+@keyframes auShake { 20% { transform: translateX(-6px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-3px); } }
+
+/* The button fills from below, with the scalloped edge of the window sill */
+.au-button {
+  position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; height: var(--field); border-radius: 14px; background: #1e5f2e; color: #fff; font-size: 16px; font-weight: 600;
+  transition: transform 0.15s ease;
+}
+.au-button::before {
+  content: ''; position: absolute; inset: 0 0 -2px; z-index: -1; background: #2e7a3a;
+  -webkit-mask: radial-gradient(circle at 13px 14px, #000 13px, transparent 13.5px) 0 0 / 26px 14px repeat-x, linear-gradient(#000 0 0) 0 13px / 100% 100% no-repeat;
+          mask: radial-gradient(circle at 13px 14px, #000 13px, transparent 13.5px) 0 0 / 26px 14px repeat-x, linear-gradient(#000 0 0) 0 13px / 100% 100% no-repeat;
+  transform: translateY(103%); transition: transform 0.55s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+@media (hover: hover) { .au-button:not(:disabled):hover::before { transform: translateY(-14px) scaleY(1.3); transform-origin: 0 0; } }
+.au-button:active { transform: scale(0.985); }
+.au-button:focus-visible { outline: 2px solid #1e5f2e; outline-offset: 3px; }
+.au-button:disabled { cursor: progress; }
+.au-button:disabled::before { transform: translateY(-14px) scaleY(1.3); transition-duration: 1.6s; }
+
+/* Waiting: a lotus opening and closing */
+.au-wait path { transform-origin: 0 0; animation: auWait 1.1s cubic-bezier(0.5, 0, 0.3, 1) infinite alternate; }
+@keyframes auWait { from { transform: rotate(calc(var(--a) * 0.1)); } to { transform: rotate(var(--a)); } }
+
+/* Password strength: leaves open along a stem */
+.au-leaf { transform: scale(0.28); transform-box: fill-box; transform-origin: 0 100%; opacity: 0.35; transition: transform 0.55s cubic-bezier(0.3, 1.9, 0.5, 1), opacity 0.3s ease, fill 0.3s ease; }
+.au-leaf[data-on='true'] { transform: none; opacity: 1; }
+
+/* The letter that says "check your email" */
+.au-letter-card { transform: translateY(0); animation: auLetter 1.1s cubic-bezier(0.3, 1.3, 0.5, 1) 0.55s both; }
+.au-letter-flap { transform-origin: 80px 52px; animation: auFlap 0.6s ease 0.2s both; }
+@keyframes auLetter { from { transform: translateY(44px); } }
+@keyframes auFlap { from { transform: scaleY(-1); } }

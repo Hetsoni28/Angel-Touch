@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
+import { isAuthPage, isSignedInArea } from '@/lib/shell'
 import { SITE_INFO } from '@/lib/siteInfo'
 import { generateWhatsAppLink } from '@/utils/whatsapp'
 
@@ -60,12 +61,9 @@ function Column({ title, items }: { title: string; items: { label: string; href:
   )
 }
 
-/** Signed-in areas and the Studio are tools, not marketing pages: no footer there. */
-const NO_FOOTER = /^\/(studio|admin|customer|account|dashboard)(\/|$)/
-
 export function Footer() {
   const pathname = usePathname()
-  if (NO_FOOTER.test(pathname)) return null
+  if (isSignedInArea(pathname) || isAuthPage(pathname)) return null
 
   const bookingLink = generateWhatsAppLink({ type: 'GENERAL', message: 'I would like to book an appointment.' })
 
