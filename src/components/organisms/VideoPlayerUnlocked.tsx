@@ -2,9 +2,9 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
-import { ArrowLeft, Play } from 'lucide-react'
+import { Play } from 'lucide-react'
 import { fmtDate } from '@/lib/portalFormat'
+import { PortalBack } from './PortalNotice'
 
 interface VideoPlayerUnlockedProps {
   title: string
@@ -19,12 +19,7 @@ export function VideoPlayerUnlocked({ title, date, youtubeId, accessReason }: Vi
   return (
     <div className="w-full max-w-4xl mx-auto">
       <div className="mb-4 sm:mb-6 flex items-center justify-between gap-3">
-        <Link 
-          href="/customer/library" 
-          className="inline-flex items-center gap-1.5 min-h-[44px] pr-2 text-[#1e2228] hover:text-[#2e7a3a] text-[14px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e7a3a] rounded-sm transition-colors"
-        >
-          <ArrowLeft className="w-[18px] h-[18px]" aria-hidden="true" /> Library
-        </Link>
+        <PortalBack href="/customer/library" label="Library" />
         <span className="inline-flex items-center bg-[#e9f3e9] text-[#1e5f2e] text-[12px] px-3 py-1 font-semibold rounded-full">
           {accessReason === 'Membership' ? 'Membership' : 'Your class'}
         </span>
@@ -33,7 +28,7 @@ export function VideoPlayerUnlocked({ title, date, youtubeId, accessReason }: Vi
       <div className="bg-black aspect-video -mx-4 sm:mx-0 sm:rounded-2xl overflow-hidden shadow-xl mb-5 sm:mb-8 relative group">
         {!youtubeId ? (
           <div className="w-full h-full flex items-center justify-center text-white" role="alert">
-            <p>Invalid video URL provided.</p>
+            <p className="px-6 text-center text-[14px]">This video can&apos;t be played right now. Please message us on WhatsApp.</p>
           </div>
         ) : isPlaying ? (
           <iframe

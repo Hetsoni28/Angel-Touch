@@ -1,7 +1,7 @@
 import { Plate } from '@/components/atoms/PortalArt'
 
 /*
- * Drawings for the admin panel, in the same hand as PortalArt and SalonArt: one line,
+ * Drawings for the admin panel (the batwa is also used on the customer's payments), in the same hand as PortalArt and SalonArt: one line,
  * one tint printed slightly off it, one touch of gold. Decorative only.
  * Memberships and recordings reuse LotusArt and MirrorArt, as on the rest of the site.
  */

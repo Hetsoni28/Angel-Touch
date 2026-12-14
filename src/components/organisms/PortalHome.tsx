@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { Clock, PlayCircle, ArrowRight, Crown, GraduationCap } from 'lucide-react'
+import { Clock, PlayCircle, ArrowRight } from 'lucide-react'
 import { slugOf } from '@/sanity/lib/types'
 import { PAYMENTS_ENABLED } from '@/lib/features'
 import { generateWhatsAppLink } from '@/utils/whatsapp'
@@ -8,6 +8,7 @@ import { dayParts, fmtDate, fmtMonthYear, fmtTime, fmtWeekday, inr, relativeDay,
 import { AccentTitle } from '@/components/atoms/AccentTitle'
 import { CalendarArt, MirrorCentredArt, PortalMark, type PortalMarkName } from '@/components/atoms/PortalArt'
 import { LotusArt } from '@/components/atoms/SalonArt'
+import { BatwaArt } from '@/components/atoms/AdminArt'
 
 /* Customer portal home building blocks. Every value shown comes from the
    customer's real Supabase / Sanity data — empty states say so honestly. */
@@ -100,8 +101,8 @@ export function PortalNextClass({ nextClass, now }: { nextClass: PortalClass | n
         <CalendarArt className="mx-auto mb-3 w-[92px]" />
         <p className="text-[15px] text-[#1e2228] font-medium">No upcoming classes booked</p>
         <p className="text-[13px] text-[#6b6e68] mt-1 mb-4">See what Heena is teaching next.</p>
-        <Link href="/classes" className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-full bg-[#1e2228] text-white text-[13px] font-medium active:bg-[#2e7a3a]">
-          Browse live classes
+        <Link href="/customer/classes?tab=explore" className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-full bg-[#1e2228] text-white text-[13px] font-medium active:bg-[#2e7a3a]">
+          See live classes
         </Link>
       </div>
     )
@@ -111,7 +112,7 @@ export function PortalNextClass({ nextClass, now }: { nextClass: PortalClass | n
   const when = relativeDay(nextClass.date, now)
   return (
     <Link
-      href={`/classes/${slugOf(nextClass.slug)}`}
+      href={`/customer/classes/${slugOf(nextClass.slug)}`}
       className="group flex gap-4 rounded-2xl bg-white border border-[#dde7dd] p-4 sm:p-5 hover:border-[#2e7a3a]/40 active:scale-[0.99] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e7a3a]"
     >
       {/* Calendar block */}
@@ -218,16 +219,23 @@ export function PortalRecentPayments({
   payments: { id: string; amount: number; status: string; created_at?: string; payment_type: string }[]
 }) {
   if (payments.length === 0) {
-    return <p className="rounded-2xl bg-white border border-[#dde7dd] p-5 text-[14px] text-[#6b6e68]">No payments yet.</p>
+    return (
+      <div className="flex items-center gap-4 rounded-2xl border border-dashed border-[#c9d6c9] bg-white/60 p-5">
+        <BatwaArt className="w-[76px] shrink-0" />
+        <div>
+          <p className="text-[15px] text-[#1e2228] font-medium">No payments yet</p>
+          <p className="text-[13px] text-[#6b6e68] mt-1">They will be listed here.</p>
+        </div>
+      </div>
+    )
   }
   return (
     <ul className="rounded-2xl bg-white border border-[#dde7dd] divide-y divide-[#dde7dd]/80">
       {payments.map((p) => {
-        const Icon = p.payment_type === 'membership' ? Crown : GraduationCap
         return (
           <li key={p.id} className="flex items-center gap-3 p-4">
             <span className="w-10 h-10 rounded-full bg-[#faf8f2] border border-[#dde7dd] flex items-center justify-center text-[#1e5f2e] shrink-0" aria-hidden="true">
-              <Icon className="w-[18px] h-[18px]" />
+              <PortalMark name={p.payment_type === 'membership' ? 'lotus' : 'calendar'} className="w-[21px] h-[21px]" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-[14px] text-[#1e2228] font-medium">{p.payment_type === 'membership' ? 'Membership' : 'Class enrollment'}</p>

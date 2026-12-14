@@ -1,41 +1,42 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { motion } from 'framer-motion'
 
-type Tab = 'upcoming' | 'past'
+export type ClassTab = 'upcoming' | 'past' | 'explore'
+
+const TABS: { key: ClassTab; label: string }[] = [
+  { key: 'upcoming', label: 'Upcoming' },
+  { key: 'past', label: 'Past' },
+  { key: 'explore', label: 'Explore' },
+]
 
 /**
- * Upcoming / Past switch for My classes. Both lists arrive with the page, so
- * switching is instant (no server round trip). The URL is kept in sync, so
- * /customer/classes?tab=past still opens straight onto Past.
+ * Upcoming / Past / Explore switch for the Classes screen. All three lists arrive with
+ * the page, so switching is instant (no server round trip). The URL is the state, so
+ * links such as /customer/classes?tab=explore open straight onto that list.
  */
-export function ClassListTabs({ initial, counts, upcoming, past }: {
-  initial: Tab
-  counts: Record<Tab, number>
-  upcoming: ReactNode
-  past: ReactNode
+export function ClassListTabs({ fallback, counts, panels }: {
+  /** Shown when the address doesn't name a tab */
+  fallback: ClassTab
+  counts: Record<ClassTab, number>
+  panels: Record<ClassTab, ReactNode>
 }) {
-  const [tab, setTab] = useState<Tab>(initial)
+  const asked = useSearchParams().get('tab')
+  const tab = TABS.find((t) => t.key === asked)?.key ?? fallback
 
-  const select = (next: Tab) => {
+  const select = (next: ClassTab) => {
     if (next === tab) return
-    setTab(next)
     const url = new URL(window.location.href)
-    if (next === 'past') url.searchParams.set('tab', 'past')
-    else url.searchParams.delete('tab')
-    window.history.replaceState(window.history.state, '', url)
+    url.searchParams.set('tab', next)
+    window.history.replaceState(null, '', url) // Next.js keeps useSearchParams in step with this
   }
-
-  const tabs: { key: Tab; label: string }[] = [
-    { key: 'upcoming', label: 'Upcoming' },
-    { key: 'past', label: 'Past' },
-  ]
 
   return (
     <>
-      <div role="tablist" aria-label="Class list" className="grid grid-cols-2 p-1 mb-5 rounded-full bg-white border border-[#dde7dd] max-w-sm">
-        {tabs.map((t) => {
+      <div role="tablist" aria-label="Class list" className="grid grid-cols-3 p-1 mb-5 rounded-full bg-white border border-[#dde7dd] max-w-md">
+        {TABS.map((t) => {
           const active = t.key === tab
           return (
             <button
@@ -46,7 +47,7 @@ export function ClassListTabs({ initial, counts, upcoming, past }: {
               aria-selected={active}
               aria-controls={`panel-${t.key}`}
               onClick={() => select(t.key)}
-              className={`relative flex items-center justify-center gap-2 h-10 rounded-full text-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e7a3a] ${
+              className={`relative flex items-center justify-center gap-1.5 h-11 rounded-full text-[13.5px] sm:text-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e7a3a] ${
                 active ? 'text-white font-semibold' : 'text-[#4a4846] hover:text-[#1e2228]'
               }`}
             >
@@ -59,16 +60,19 @@ export function ClassListTabs({ initial, counts, upcoming, past }: {
                 />
               )}
               <span className="relative">{t.label}</span>
-              <span className={`relative min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] flex items-center justify-center tabular transition-colors ${active ? 'bg-white/20' : 'bg-[#faf8f2] border border-[#dde7dd]'}`}>
-                {counts[t.key]}
-              </span>
+              {counts[t.key] > 0 && (
+                <span className={`relative min-w-[20px] h-5 px-1.5 rounded-full text-[11px] flex items-center justify-center tabular transition-colors ${active ? 'bg-white/20' : 'bg-[#e9f3e9] text-[#1e5f2e]'}`}>
+                  {counts[t.key]}
+                </span>
+              )}
             </button>
           )
         })}
       </div>
 
-      <div role="tabpanel" id="panel-upcoming" aria-labelledby="tab-upcoming" hidden={tab !== 'upcoming'}>{upcoming}</div>
-      <div role="tabpanel" id="panel-past" aria-labelledby="tab-past" hidden={tab !== 'past'}>{past}</div>
+      {TABS.map((t) => (
+        <div key={t.key} role="tabpanel" id={`panel-${t.key}`} aria-labelledby={`tab-${t.key}`} hidden={t.key !== tab}>{panels[t.key]}</div>
+      ))}
     </>
   )
 }

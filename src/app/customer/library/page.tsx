@@ -48,11 +48,11 @@ export default async function VideoLibraryPage() {
                 : 'Join a live class to get its recording. A membership for the whole library is coming soon.'}
           </p>
           <div className="flex flex-col sm:flex-row gap-2 justify-center">
-            <Link href="/classes" className="inline-flex items-center justify-center min-h-[46px] px-6 rounded-full bg-[#1e2228] text-white text-[14px] font-medium active:bg-[#2e7a3a]">
-              Browse live classes
+            <Link href="/customer/classes?tab=explore" className="inline-flex items-center justify-center min-h-[46px] px-6 rounded-full bg-[#1e2228] text-white text-[14px] font-medium active:bg-[#2e7a3a]">
+              See live classes
             </Link>
             {!isMember && (
-              <Link href="/membership" className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 rounded-full border border-[#dde7dd] bg-white text-[14px] text-[#1e2228] font-medium">
+              <Link href="/customer/membership" className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 rounded-full border border-[#dde7dd] bg-white text-[14px] text-[#1e2228] font-medium">
                 <PortalMark name="lotus" className="w-[18px] h-[18px] text-[#b38538]" /> {PAYMENTS_ENABLED ? 'About membership' : 'Membership · coming soon'}
               </Link>
             )}

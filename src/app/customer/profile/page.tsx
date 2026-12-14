@@ -29,7 +29,7 @@ export default async function CustomerProfilePage() {
   return (
     <div className="w-full">
       <div className="mb-5 md:mb-8">
-        <h1 className="font-playfair text-[1.65rem] leading-tight md:text-3xl text-[#1e2228] mb-1.5">My <span className="accent-italic">profile</span></h1>
+        <h1 className="font-playfair text-[1.65rem] leading-tight md:text-4xl text-[#1e2228] mb-1.5">My <span className="accent-italic">profile</span></h1>
         <p className="text-[#5c5a58] text-[14px] md:text-[15px]">Your name, phone number and email.</p>
       </div>
 

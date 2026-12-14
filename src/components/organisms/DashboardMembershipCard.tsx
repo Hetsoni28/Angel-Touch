@@ -1,5 +1,7 @@
 import Link from 'next/link'
-import { ArrowRight, Star } from 'lucide-react'
+import { fmtDate } from '@/lib/portalFormat'
+import { LotusArt } from '@/components/atoms/SalonArt'
+import { portalButton } from './PortalNotice'
 
 interface DashboardMembershipCardProps {
   isMember: boolean
@@ -7,127 +9,35 @@ interface DashboardMembershipCardProps {
   status?: string
 }
 
+/** Membership on the customer home screen. The section above it already says "Membership". */
 export function DashboardMembershipCard({ isMember, expiresAt, status }: DashboardMembershipCardProps) {
-  const isExpired = status === 'expired' || (!isMember && !!expiresAt)
-  const isCancelled = status === 'cancelled'
-  const isPaused = status === 'paused'
+  const until = expiresAt ? fmtDate(expiresAt) : null
+  const library = { label: 'Open your library', href: '/customer/library' }
+
+  const view =
+    status === 'paused'
+      ? { pill: 'Paused', title: 'Your renewal didn’t go through', text: 'Check your billing to get your recordings back.', action: { label: 'Open billing', href: '/customer/billing' } }
+    : status === 'cancelled'
+      ? isMember && until
+        ? { pill: 'Cancelled', title: `Yours until ${until}`, text: 'It won’t renew. You can keep watching until then.', action: library }
+        : { pill: 'Cancelled', title: 'Your membership is cancelled', text: 'You can join again whenever you like.', action: { label: 'Join again', href: '/customer/membership' } }
+    : isMember
+      ? { pill: 'Active', title: until ? `Yours until ${until}` : 'You’re a member', text: 'Every past class recording is open to you.', action: library }
+    : status === 'expired' || until
+      ? { pill: 'Ended', title: until ? `Ended on ${until}` : 'Your membership has ended', text: 'Renew it to watch every past class recording again.', action: { label: 'Renew membership', href: '/customer/membership' } }
+      : { pill: 'Membership', title: 'Watch every past class', text: 'One membership opens every class recording.', action: { label: 'See membership', href: '/customer/membership' } }
 
   return (
-    <section className="bg-white border border-[#dde7dd] rounded-xl p-5 sm:p-7 relative overflow-hidden" aria-label="Membership Status">
-      <div className="flex items-start justify-between mb-6 relative z-10">
-        <div>
-          <h2 className="text-[#5c5a58] text-[11px] font-semibold tracking-widest uppercase mb-1">
-            Membership Status
-          </h2>
-          <h3 className="font-playfair text-2xl text-[#1e2228]">
-            {isMember && !isCancelled
-              ? 'Active Member'
-              : isCancelled && isMember
-              ? 'Cancelled (Active)'
-              : isCancelled
-              ? 'Membership Cancelled'
-              : isPaused
-              ? 'Renewal Paused'
-              : isExpired
-              ? 'Membership Expired'
-              : 'No Active Membership'}
-          </h3>
+    <div className="rounded-2xl border border-[#edc179]/60 bg-gradient-to-br from-[#fffaf0] to-white p-5">
+      <div className="flex items-start gap-3">
+        <LotusArt className="w-[84px] shrink-0 -mt-1" />
+        <div className="min-w-0">
+          <span className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold mb-1.5 ${view.pill === 'Active' ? 'bg-[#1e5f2e] text-white' : 'bg-[#edc179] text-[#1e2228]'}`}>{view.pill}</span>
+          <p className="text-[16px] text-[#1e2228] font-semibold leading-snug">{view.title}</p>
+          <p className="text-[13.5px] text-[#6b6e68] mt-1 leading-relaxed">{view.text}</p>
         </div>
-        <Star
-          aria-hidden="true"
-          className={`w-8 h-8 ${
-            isMember ? 'text-[#8c6218]' : isExpired ? 'text-[#8c6218]/40' : 'text-[#dde7dd]'
-          }`}
-        />
       </div>
-
-      {isPaused ? (
-        <>
-          <p className="text-amber-900 bg-amber-50 border border-amber-300 p-3 text-[13px] mb-6 relative z-10" role="alert">
-            Your latest membership renewal could not be processed. Please update your billing method to restore continuous access.
-          </p>
-          <Link
-            href="/customer/billing"
-            className="inline-flex items-center min-h-[44px] text-[12px] font-semibold tracking-wider uppercase text-[#1e2228] hover:text-[#2e7a3a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e7a3a] rounded-sm transition-colors relative z-10"
-          >
-            Review Billing History <ArrowRight className="ml-2 w-4 h-4" aria-hidden="true" />
-          </Link>
-        </>
-      ) : isCancelled ? (
-        <>
-          <p className="text-[#5c5a58] text-[14px] mb-6 relative z-10">
-            {expiresAt && isMember
-              ? `Your membership renewal is cancelled, but your access remains active until ${new Date(expiresAt).toLocaleDateString('en-IN', { month: 'long', day: 'numeric', year: 'numeric' })}.`
-              : 'Your membership is cancelled. You can reactivate whenever you are ready.'}
-          </p>
-          <div className="flex flex-wrap items-center gap-6 relative z-10">
-            {isMember && (
-              <Link
-                href="/customer/library"
-                className="inline-flex items-center min-h-[44px] text-[12px] font-semibold tracking-wider uppercase text-[#1e5f2e] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e7a3a] rounded-sm"
-              >
-                Access Library
-              </Link>
-            )}
-            <Link
-              href="/membership"
-              className="inline-flex items-center min-h-[44px] text-[12px] font-semibold tracking-wider uppercase text-[#1e2228] hover:text-[#2e7a3a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e7a3a] rounded-sm transition-colors"
-            >
-              Reactivate Plan <ArrowRight className="ml-2 w-4 h-4" aria-hidden="true" />
-            </Link>
-          </div>
-        </>
-      ) : isExpired ? (
-        <>
-          <p className="text-[#5c5a58] text-[14px] mb-6 relative z-10">
-            Your membership expired on{' '}
-            {expiresAt
-              ? new Date(expiresAt).toLocaleDateString('en-IN', {
-                  month: 'long',
-                  day: 'numeric',
-                  year: 'numeric',
-                })
-              : 'a past date'}
-            . Renew now to restore full access to all recordings.
-          </p>
-          <Link
-            href="/membership"
-            className="inline-flex items-center min-h-[44px] text-[12px] font-bold tracking-wider uppercase text-[#1e5f2e] hover:text-[#2e7a3a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e7a3a] rounded-sm transition-colors relative z-10"
-          >
-            Renew Membership <ArrowRight className="ml-2 w-4 h-4" aria-hidden="true" />
-          </Link>
-        </>
-      ) : isMember && expiresAt ? (
-        <>
-          <p className="text-[#5c5a58] text-[14px] mb-6 relative z-10">
-            Your membership is active until{' '}
-            {new Date(expiresAt).toLocaleDateString('en-IN', {
-              month: 'long',
-              day: 'numeric',
-              year: 'numeric',
-            })}
-            .
-          </p>
-          <Link
-            href="/customer/library"
-            className="inline-flex items-center min-h-[44px] text-[12px] font-semibold tracking-wider uppercase text-[#1e2228] hover:text-[#2e7a3a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e7a3a] rounded-sm transition-colors relative z-10"
-          >
-            Access Video Library <ArrowRight className="ml-2 w-4 h-4" aria-hidden="true" />
-          </Link>
-        </>
-      ) : (
-        <>
-          <p className="text-[#5c5a58] text-[14px] mb-6 relative z-10">
-            Join our membership to get unlimited access to all past class recordings and exclusive Ayurvedic content.
-          </p>
-          <Link
-            href="/membership"
-            className="inline-flex items-center min-h-[44px] text-[12px] font-semibold tracking-wider uppercase text-[#1e2228] hover:text-[#2e7a3a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e7a3a] rounded-sm transition-colors relative z-10"
-          >
-            Explore Membership <ArrowRight className="ml-2 w-4 h-4" aria-hidden="true" />
-          </Link>
-        </>
-      )}
-    </section>
+      <Link href={view.action.href} className={`${portalButton.solid} w-full mt-4`}>{view.action.label}</Link>
+    </div>
   )
 }

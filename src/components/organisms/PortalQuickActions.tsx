@@ -14,7 +14,7 @@ export function PortalQuickActions() {
       external: true,
       primary: true,
     },
-    { label: 'Live classes', note: 'Upcoming dates', href: '/classes', art: CalendarArt },
+    { label: 'Live classes', note: 'Upcoming dates', href: '/customer/classes?tab=explore', art: CalendarArt },
     { label: 'My library', note: 'Watch recordings', href: '/customer/library', art: MirrorArt },
     { label: 'Directions', note: 'Satellite, Ahmedabad', href: SITE_INFO.google.directionsUrl, art: JaliArt, external: true },
   ]
