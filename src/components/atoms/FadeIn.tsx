@@ -1,7 +1,7 @@
 'use client'
 
-import { motion } from 'framer-motion'
-import { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { revealRef } from '@/lib/reveal'
 
 interface FadeInProps {
   children: ReactNode
@@ -12,34 +12,23 @@ interface FadeInProps {
 }
 
 // A short travel distance and a long, soft ease read as calm rather than "animated".
-const DISTANCE = 14
-const offsets = {
-  up: { y: DISTANCE, x: 0 },
-  down: { y: -DISTANCE, x: 0 },
-  left: { x: DISTANCE, y: 0 },
-  right: { x: -DISTANCE, y: 0 },
-  none: { x: 0, y: 0 },
+const DISTANCE = '14px'
+const offsets: Record<string, Record<string, string>> = {
+  up: { '--y': DISTANCE },
+  down: { '--y': `-${DISTANCE}` },
+  left: { '--x': DISTANCE },
+  right: { '--x': `-${DISTANCE}` },
+  none: {},
 }
 
 /**
- * Fades content in as it scrolls into view.
- * "Reduce motion" is handled in CSS (motion-reduce:…), not by rendering different
- * markup — so the server HTML and the browser's first render always match.
+ * Fades content in: on the first screen as the page opens, further down as it scrolls
+ * into view. See lib/reveal.ts and .reveal in globals.css.
  */
 export function FadeIn({ children, delay = 0, direction = 'up', fullWidth = false, className = '' }: FadeInProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, ...offsets[direction] }}
-      whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once: true, margin: '0px 0px -12% 0px' }}
-      transition={{
-        opacity: { duration: 0.9, ease: [0.22, 1, 0.36, 1], delay },
-        x: { duration: 1.1, ease: [0.22, 1, 0.36, 1], delay },
-        y: { duration: 1.1, ease: [0.22, 1, 0.36, 1], delay },
-      }}
-      className={`${fullWidth ? 'w-full' : ''} motion-reduce:!opacity-100 motion-reduce:!transform-none ${className}`}
-    >
+    <div ref={revealRef} className={`reveal ${fullWidth ? 'w-full' : ''} ${className}`} style={{ ...offsets[direction], ...(delay ? { '--d': `${delay}s` } : {}) } as CSSProperties}>
       {children}
-    </motion.div>
+    </div>
   )
 }

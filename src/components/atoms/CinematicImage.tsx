@@ -1,8 +1,8 @@
 'use client'
 
 import Image from 'next/image'
-import { useRef, type ReactNode } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { revealRef } from '@/lib/reveal'
 
 interface CinematicImageProps {
   src: string
@@ -23,12 +23,9 @@ interface CinematicImageProps {
   children?: ReactNode
 }
 
-const EASE = [0.22, 1, 0.36, 1] as const
-
 /**
  * Photo with optional scroll parallax and a one-time wipe-in.
- * The markup is identical on server and client; "reduce motion" turns both
- * effects off in CSS (motion-reduce:…), so hydration never mismatches.
+ * With "reduce motion" the photo simply stays still.
  */
 export function CinematicImage({
   src,
@@ -41,40 +38,54 @@ export function CinematicImage({
   reveal = false,
   children,
 }: CinematicImageProps) {
-  const frameRef = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({ target: frameRef, offset: ['start end', 'end start'] })
-  const y = useTransform(scrollYProgress, [0, 1], [`-${parallax}%`, `${parallax}%`])
+  const frame = useRef<HTMLDivElement>(null)
+  const photo = useRef<HTMLDivElement>(null)
   // Scale just enough that the parallax travel never exposes the frame's edge.
   const scale = 1 + (parallax * 2) / 100
 
+  useEffect(() => {
+    const box = frame.current, img = photo.current
+    if (!box || !img || !parallax || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let waiting = 0
+    const move = () => {
+      waiting = 0
+      const { top, height } = box.getBoundingClientRect()
+      // 0 as the frame enters at the bottom of the screen, 1 as it leaves at the top
+      const through = Math.min(1, Math.max(0, (window.innerHeight - top) / (window.innerHeight + height)))
+      img.style.transform = `translateY(${((through * 2 - 1) * parallax).toFixed(2)}%) scale(${scale})`
+    }
+    const onScroll = () => { waiting ||= requestAnimationFrame(move) }
+    // Only photos near the screen do any work
+    const near = new IntersectionObserver(([e]) => {
+      window.removeEventListener('scroll', onScroll)
+      if (!e.isIntersecting) return
+      window.addEventListener('scroll', onScroll, { passive: true })
+      onScroll()
+    }, { rootMargin: '20% 0px' })
+    near.observe(box)
+    return () => {
+      near.disconnect()
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(waiting)
+    }
+  }, [parallax, scale])
+
   return (
-    <motion.div
-      ref={frameRef}
-      className={`relative overflow-hidden motion-reduce:![clip-path:none] ${className}`}
-      {...(reveal
-        ? {
-            initial: { clipPath: 'inset(100% 0% 0% 0%)' },
-            whileInView: { clipPath: 'inset(0% 0% 0% 0%)' },
-            viewport: { once: true, margin: '0px 0px -10% 0px' },
-            transition: { duration: 1.4, ease: EASE },
-          }
-        : {})}
-    >
-      <motion.div
-        className="absolute inset-0 motion-reduce:!transform-none"
-        style={parallax ? { y, scale } : undefined}
-      >
-        <Image
-          src={src}
-          alt={alt}
-          fill
-          sizes={sizes}
-          loading={priority ? 'eager' : 'lazy'}
-          fetchPriority={priority ? 'high' : undefined}
-          className={imageClassName}
-        />
-      </motion.div>
+    <div ref={frame} className={`relative overflow-hidden ${className}`}>
+      <div ref={reveal ? revealRef : undefined} className={`absolute inset-0 overflow-hidden ${reveal ? 'reveal-wipe' : ''}`}>
+        <div ref={photo} className="absolute inset-0" style={parallax ? { transform: `scale(${scale})` } : undefined}>
+          <Image
+            src={src}
+            alt={alt}
+            fill
+            sizes={sizes}
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : undefined}
+            className={imageClassName}
+          />
+        </div>
+      </div>
       {children}
-    </motion.div>
+    </div>
   )
 }

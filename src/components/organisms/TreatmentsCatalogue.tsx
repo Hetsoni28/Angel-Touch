@@ -37,7 +37,7 @@ export const OFFICIAL_CATEGORIES = [
   { key: 'nail-art', label: '25. Nail Art Services' },
 ]
 
-type Treatment = {
+export type Treatment = {
   _id: string
   name: string
   slug: string
@@ -84,24 +84,17 @@ function toCategoryKey(value: string | undefined | null): string {
   return value && OFFICIAL_CATEGORIES.some((c) => c.key === value) ? value : 'all'
 }
 
-/**
- * `initialCategory` comes from the page's ?category= URL parameter (read on the
- * server). The page re-mounts this component with a new `key` whenever the
- * category changes, so links like /treatments?category=facial work even when
- * you are already on /treatments.
- */
+/** Links like /treatments?category=facial open with that category chosen. */
 export function TreatmentsCatalogue({
   treatments,
-  initialCategory = 'all',
   serviceLinks = {},
 }: {
   treatments?: Treatment[] | null
-  initialCategory?: string
   /** Category key → its dedicated service page (from Sanity), for the "What is …?" link */
   serviceLinks?: Record<string, { slug: string; name: string }>
 }) {
   const displayTreatments = useMemo(() => treatments || [], [treatments])
-  const [selectedCategory, setSelectedCategory] = useState<string>(() => toCategoryKey(initialCategory))
+  const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [selectedSubcategory, setSelectedSubcategory] = useState<string>('all')
   const [currentPage, setCurrentPage] = useState<number>(1)
   const [isOpen, setIsOpen] = useState(false)
@@ -113,6 +106,14 @@ export function TreatmentsCatalogue({
 
   const menu = useMemo(() => menuOrder(displayTreatments), [displayTreatments])
   const categoriesWithServices = useMemo(() => new Set(displayTreatments.map((t) => t.category).filter(Boolean)).size, [displayTreatments])
+
+  // The page is the same for everyone; the category in the link is read in the browser
+  useEffect(() => {
+    const fromLink = toCategoryKey(new URLSearchParams(window.location.search).get('category'))
+    if (fromLink === 'all') return
+    const frame = requestAnimationFrame(() => setSelectedCategory(fromLink))
+    return () => cancelAnimationFrame(frame)
+  }, [])
 
   // Close dropdown on click outside or escape key
   useEffect(() => {

@@ -14,6 +14,9 @@ import { GUEST_REVIEWS } from '@/lib/reviews'
 import { SITE_INFO } from '@/lib/siteInfo'
 import { generateWhatsAppLink } from '@/utils/whatsapp'
 
+// The address is only known when someone opens it, so the header waits for it too
+export const instant = false
+
 type Props = { params: Promise<{ slug: string }> }
 
 export async function generateStaticParams() {

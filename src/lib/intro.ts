@@ -6,10 +6,11 @@
  * for reduced motion), it injects a style tag that shows the intro overlay and
  * locks scrolling. That way the homepage never flashes before the intro appears.
  *
- * It is loaded from the root layout with next/script (strategy "beforeInteractive"),
- * which runs it before hydration on every server-rendered page load — so it only
- * acts on the homepage. (A raw <script> in a page component would not run when
- * React renders that page in the browser, and React warns about it.)
+ * It is a plain <script> in the root layout's <head>, so it runs on every page load
+ * (it only acts on the homepage) and before anything is painted. next/script's
+ * "beforeInteractive" waits for the Next.js code: on a phone the homepage showed for
+ * about a second first. (In a page component a raw <script> would not run when React
+ * renders that page in the browser, and React warns about it.)
  *
  * The WelcomeAnimation component removes the style tag when the intro ends.
  * Kept in a plain (non-"use client") module so the server page can import it.

@@ -1,11 +1,11 @@
 import { TreatmentsHero } from '@/components/organisms/TreatmentsHero'
-import { TreatmentsCatalogue } from '@/components/organisms/TreatmentsCatalogue'
+import { TreatmentsCatalogue, type Treatment } from '@/components/organisms/TreatmentsCatalogue'
 import { getServicePages } from '@/lib/serviceData'
 import { serviceLinksByCategory } from '@/lib/services'
 import { TreatmentsAcademySection } from '@/components/organisms/TreatmentsAcademySection'
 import { WhyAngelTouch } from '@/components/organisms/WhyAngelTouch'
 import { InquiryCTA } from '@/components/organisms/InquiryCTA'
-import { client } from '@/sanity/lib/client'
+import { cachedFetch } from '@/sanity/lib/cachedFetch'
 import { ALL_TREATMENTS_QUERY } from '@/sanity/lib/queries'
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
@@ -35,17 +35,8 @@ export const metadata: Metadata = pageMetadata({
   ],
 })
 
-export const instant = false
-
-export default async function TreatmentsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string }>
-}) {
-  const { category } = await searchParams
-  // Raw value from the URL; the (client) catalogue validates it.
-  const initialCategory = category ?? 'all'
-  const treatments = (await client.fetch(ALL_TREATMENTS_QUERY).catch(() => [])) || []
+export default async function TreatmentsPage() {
+  const treatments = (await cachedFetch<Treatment[]>(ALL_TREATMENTS_QUERY).catch(() => [])) || []
 
   const servicesSchema = {
     '@context': 'https://schema.org',
@@ -76,7 +67,7 @@ export default async function TreatmentsPage({
         ]}
       />
       <TreatmentsHero />
-      <TreatmentsCatalogue key={initialCategory} treatments={treatments} initialCategory={initialCategory} serviceLinks={serviceLinksByCategory(await getServicePages())} />
+      <TreatmentsCatalogue treatments={treatments} serviceLinks={serviceLinksByCategory(await getServicePages())} />
       <TreatmentsAcademySection />
       <WhyAngelTouch />
       <InquiryCTA />

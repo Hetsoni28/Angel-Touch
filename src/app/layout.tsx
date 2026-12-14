@@ -129,6 +129,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${playfairDisplay.variable} ${dmSans.variable} h-full antialiased`}
     >
       <head>
+        {/* Welcome intro gate: a plain script, so it runs before the first paint (see lib/intro.ts) */}
+        <script id="intro-gate" dangerouslySetInnerHTML={{ __html: INTRO_GATE_SCRIPT }} />
         {/* Google Tag Manager — fires before page renders, required for accurate analytics */}
         <Script id="gtm-script" strategy="afterInteractive">
           {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -155,9 +157,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         >
           Skip to main content
         </a>
-        <Suspense fallback={null}>
-          <Header />
-        </Suspense>
+        {/* No Suspense here: it would send the header after the page, which then jumps down */}
+        <Header />
         <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
           {children}
         </main>
@@ -166,8 +167,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <FloatingWhatsApp />
         </Suspense>
         <Toaster />
-        {/* Welcome intro gate: decides before hydration whether the homepage shows the intro (no flash) */}
-        <Script id="intro-gate" strategy="beforeInteractive">{INTRO_GATE_SCRIPT}</Script>
       </body>
     </html>
   );

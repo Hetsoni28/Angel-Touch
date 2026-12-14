@@ -1,3 +1,4 @@
+import { cacheLife } from 'next/cache'
 import { client } from '@/sanity/lib/client'
 import { ALL_MASTERCLASSES_QUERY } from '@/sanity/lib/queries'
 import { Card } from '@/components/molecules/Card'
@@ -27,8 +28,6 @@ export const metadata: Metadata = pageMetadata({
 })
 
 
-export const instant = false // Replaces revalidate in Next.js 16
-
 interface Masterclass {
   _id: string
   title: string
@@ -40,14 +39,20 @@ interface Masterclass {
   price: number
 }
 
-export default async function ClassesPage() {
-  const masterclasses: Masterclass[] = (await client.fetch(ALL_MASTERCLASSES_QUERY).catch(() => [])) || []
-
+/** Splits the classes by date. Kept for a minute, so a class moves across soon after it ends. */
+async function getClasses() {
+  'use cache'
+  cacheLife('minutes')
+  const all = (await client.fetch<Masterclass[]>(ALL_MASTERCLASSES_QUERY)) || []
   const now = new Date()
+  return {
+    upcomingClasses: all.filter((c) => new Date(c.date) >= now),
+    recordedClasses: all.filter((c) => new Date(c.date) < now),
+  }
+}
 
-  // Automatically split based on the date!
-  const upcomingClasses = masterclasses.filter(c => new Date(c.date) >= now)
-  const recordedClasses = masterclasses.filter(c => new Date(c.date) < now)
+export default async function ClassesPage() {
+  const { upcomingClasses, recordedClasses } = await getClasses().catch(() => ({ upcomingClasses: [], recordedClasses: [] }))
 
   return (
     <div className="min-h-screen bg-[#faf8f2]">

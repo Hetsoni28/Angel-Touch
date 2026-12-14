@@ -11,14 +11,12 @@ import { AboutSection } from '@/components/organisms/AboutSection'
 import { TestimonialsSection } from '@/components/organisms/TestimonialsSection'
 import { SocialSection } from '@/components/organisms/SocialSection'
 import { FinalCTASection } from '@/components/organisms/FinalCTASection'
-import { WelcomeAnimation } from '@/components/organisms/WelcomeAnimation'
+import { WelcomeIntro } from '@/components/organisms/WelcomeIntro'
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
 import { BUSINESS_SCHEMA } from '@/lib/businessSchema'
 import { JsonLd } from '@/components/atoms/JsonLd'
 import { ScrollProgress } from '@/components/atoms/ScrollProgress'
-
-export const instant = false
 
 export const metadata: Metadata = pageMetadata({
   title: "Angel Touch | Women's Beauty Parlour in Satellite, Ahmedabad",
@@ -50,7 +48,7 @@ export default function HomePage() {
     <>
       <JsonLd data={BUSINESS_SCHEMA} />
       <ScrollProgress />
-      <WelcomeAnimation />
+      <WelcomeIntro />
       <HeroSection />
       <BrandIntroductionSection />
       <ThreeExperiencesSection />

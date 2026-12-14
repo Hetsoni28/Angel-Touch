@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { FadeIn } from '@/components/atoms/FadeIn'
-import { client } from '@/sanity/lib/client'
+import { cachedFetch } from '@/sanity/lib/cachedFetch'
 import { ALL_TREATMENTS_QUERY } from '@/sanity/lib/queries'
 import { generateWhatsAppLink } from '@/utils/whatsapp'
 
@@ -40,7 +40,7 @@ function treatmentPhoto(name: string | undefined, index: number): string {
 export async function FeaturedTreatmentsSection() {
   let treatments: FeaturedTreatment[] = []
   try {
-    const data = await client.fetch<FeaturedTreatment[]>(ALL_TREATMENTS_QUERY)
+    const data = await cachedFetch<FeaturedTreatment[]>(ALL_TREATMENTS_QUERY)
     treatments = data.filter((t) => t.featured).slice(0, 2)
     if (treatments.length === 0 && data.length > 0) {
       treatments = data.slice(0, 2)

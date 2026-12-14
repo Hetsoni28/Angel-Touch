@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { cacheLife } from 'next/cache'
 import Image from 'next/image'
 import { FadeIn } from '@/components/atoms/FadeIn'
 import { CalendarArt } from '@/components/atoms/PortalArt'
@@ -27,6 +28,8 @@ const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR',
  * nothing scheduled (or can't be reached) this returns [] and the section says so.
  */
 async function getUpcomingClasses(): Promise<UpcomingClass[]> {
+  'use cache'
+  cacheLife('minutes') // also keeps "upcoming" in step with the clock
   try {
     const data = await client.fetch<UpcomingClass[]>(ALL_MASTERCLASSES_QUERY)
     const now = Date.now()
