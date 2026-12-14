@@ -3,12 +3,12 @@ import { createClient } from 'next-sanity'
 /**
  * Sanity read client (server-side).
  *
- * SECURITY: masterclass documents hold the unlisted YouTube `recordingUrl`.
- * Sanity has no per-field privacy, so the ONLY way to keep those links away
- * from the public API is to make the dataset PRIVATE (sanity.io/manage →
- * Datasets → production → Visibility: Private) and read it with a token.
+ * SECURITY: the dataset is PUBLIC, so anyone can read everything in it. Never
+ * add private data (video links, customer details) to a Sanity document.
+ * Recording links live in Supabase: see src/lib/recordings.ts.
  *
- * SANITY_API_READ_TOKEN — a "Viewer" token from sanity.io/manage → API → Tokens.
+ * SANITY_API_READ_TOKEN — optional "Viewer" token, only needed if the dataset is
+ * ever made private (a paid Sanity feature).
  * Server-only: never prefix it with NEXT_PUBLIC_.
  */
 const isServer = typeof window === 'undefined'

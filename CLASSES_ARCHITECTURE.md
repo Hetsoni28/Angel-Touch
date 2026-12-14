@@ -15,7 +15,8 @@ We will create a `masterclass` document schema with the following fields:
 *   `liveDate`: Date and time of the Zoom class.
 *   `price`: One-time fee for the live class.
 *   `zoomLink`: Added before the class. Visible only to enrolled students.
-*   `youtubeRecordingLink`: Added after the class. Hosted via YouTube Unlisted.
+
+The recording link is **not** in Sanity, because Sanity content is public. It is added in the website under **Admin → Recordings** and stored in the private Supabase table `class_recordings` (YouTube Unlisted).
 
 ## 3. Database & Security Layer (Supabase)
 The logic will rely on our existing tables: `class_enrollments` and `memberships`.

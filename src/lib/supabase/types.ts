@@ -86,6 +86,14 @@ export type RecordingAccess = {
   created_at?: string
 }
 
+/** Private video ids. Service role only, see src/lib/recordings.ts */
+export type ClassRecording = {
+  class_id: string             // Sanity document _id
+  youtube_id: string
+  updated_by: string | null
+  updated_at: string
+}
+
 export type Payment = {
   id: string
   user_id: string
@@ -140,6 +148,12 @@ export type Database = {
         Row: RecordingAccess
         Insert: Partial<RecordingAccess> & { user_id: string; recording_id: string }
         Update: Partial<RecordingAccess>
+        Relationships: []
+      }
+      class_recordings: {
+        Row: ClassRecording
+        Insert: Partial<ClassRecording> & { class_id: string; youtube_id: string }
+        Update: Partial<ClassRecording>
         Relationships: []
       }
       payments: {

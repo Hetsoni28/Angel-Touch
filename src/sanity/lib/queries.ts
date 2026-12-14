@@ -73,8 +73,8 @@ export const MASTERCLASS_BY_SLUG_QUERY = groq`
     seo { ${SEO_PROJECTION} }
   }
 `
-// NOTE: recordingUrl is deliberately NOT selected here. It is only read
-// server-side after an access check (customer/library/[slug], api/recordings/access).
+// NOTE: recording links are not in Sanity. They are in Supabase and only read
+// server-side after an access check (src/lib/recordings.ts).
 
 export const ALL_ACADEMY_COURSES_QUERY = groq`
   *[_type == "academyCourse" && defined(name) && defined(num)] {

@@ -60,15 +60,17 @@ function Column({ title, items }: { title: string; items: { label: string; href:
   )
 }
 
+/** Signed-in areas and the Studio are tools, not marketing pages: no footer there. */
+const NO_FOOTER = /^\/(studio|admin|customer|account|dashboard)(\/|$)/
+
 export function Footer() {
   const pathname = usePathname()
-  if (pathname.startsWith('/studio')) return null
+  if (NO_FOOTER.test(pathname)) return null
 
   const bookingLink = generateWhatsAppLink({ type: 'GENERAL', message: 'I would like to book an appointment.' })
 
   return (
-    // Customer portal on phones is an app shell: no marketing footer there
-    <footer className={`${pathname.startsWith('/customer') ? 'hidden md:block' : ''} bg-[#faf8f2] border-t border-[#dde7dd]`}>
+    <footer className="bg-[#faf8f2] border-t border-[#dde7dd]">
 
       {/* ── Booking strip ── */}
       <div className="relative overflow-hidden bg-[#2a803f] px-6 md:px-10 py-10 md:py-12">

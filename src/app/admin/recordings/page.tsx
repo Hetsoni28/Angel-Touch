@@ -1,8 +1,10 @@
 import { createClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/supabase/auth'
 import { connection } from 'next/server'
-import { AdminEmptyRow, AdminHeader } from '@/components/organisms/AdminBlocks'
-import { MirrorArt, MirrorCentredArt } from '@/components/atoms/PortalArt'
+import { AdminHeader } from '@/components/organisms/AdminBlocks'
+import { AdminRecordingList, type AdminRecording } from '@/components/organisms/AdminRecordingList'
+import { MirrorArt } from '@/components/atoms/PortalArt'
+import { getAllRecordings } from '@/lib/recordings'
 import { client } from '@/sanity/lib/client'
 
 export const instant = false
@@ -56,50 +58,38 @@ export default async function AdminRecordingsPage() {
 
   const activeMemberIds = new Set((activeMembers ?? []).map((m) => m.user_id))
 
+  const { ready, videoIds } = await getAllRecordings()
+  const now = new Date()
+  const items: AdminRecording[] = masterclasses.map((cls) => {
+    const joined = enrollmentsByClass[cls._id] ?? new Set<string>()
+    return {
+      id: cls._id,
+      title: cls.title,
+      date: cls.date,
+      isPast: !!cls.date && new Date(cls.date) < now,
+      videoId: videoIds[cls._id],
+      // People who joined plus members, each person counted once
+      eligible: new Set([...joined, ...activeMemberIds]).size,
+      individual: joined.size,
+      members: membershipAccess,
+    }
+  })
+
   return (
     <div className="w-full max-w-6xl mx-auto">
-      <AdminHeader title="Recording Access Control" description="Monitor exactly who has access to which video recordings." art={masterclasses?.length ? MirrorArt : undefined} />
+      <AdminHeader title="Recordings" description="Add the video link of each past class and see who can watch it." art={items.length ? MirrorArt : undefined} />
 
-      <div className="@container bg-white border border-[#dde7dd] rounded-2xl overflow-x-auto">
-        <table className="w-full text-left text-[13px] text-[#5c5a58]">
-          <thead className="text-[10px] font-bold tracking-widest uppercase text-[#8a8d87] bg-[#faf8f2] border-b border-[#dde7dd]">
-            <tr>
-              <th className="px-6 py-4">Recording</th>
-              <th className="px-6 py-4">Total Eligible Users</th>
-              <th className="px-6 py-4">Individual Purchases</th>
-              <th className="px-6 py-4">Membership Access</th>
-            </tr>
-          </thead>
-          <tbody>
-            {masterclasses?.map((cls) => {
-              const individualUserIds = enrollmentsByClass[cls._id] || new Set()
-              const individualPurchases = individualUserIds.size
-              
-              // Calculate distinct users (union of individual purchases + active members)
-              const combinedUsers = new Set([...Array.from(individualUserIds), ...Array.from(activeMemberIds)])
-              const totalEligible = combinedUsers.size
+      {ready ? (
+        <p className="rounded-2xl bg-[#e9f3e9] border border-[#2e7a3a]/30 px-4 sm:px-5 py-3.5 mb-5 text-[14px] leading-relaxed text-[#1e2228]">
+          In YouTube, set the video to <strong>Unlisted</strong>, not Private, then paste its link here. Never paste a video link in Sanity: everything there is public.
+        </p>
+      ) : (
+        <p role="alert" className="rounded-2xl bg-red-50 border border-red-300 px-4 sm:px-5 py-3.5 mb-5 text-[14px] leading-relaxed text-red-800">
+          Recording links can&apos;t be loaded right now. If this is the first time, run <strong>20241001000004_class_recordings.sql</strong> in the Supabase SQL Editor and refresh this page.
+        </p>
+      )}
 
-              return (
-                <tr key={cls._id} className="border-b border-[#dde7dd] hover:bg-[#faf8f2] transition-colors">
-                  <td className="px-6 py-4 font-semibold text-[#1e2228] max-w-[250px] truncate" title={cls.title}>
-                    {cls.title}
-                  </td>
-                  <td className="px-6 py-4">
-                    <span className="inline-flex items-center justify-center px-3 py-1 bg-[#1e2228] text-white text-[11px] font-bold rounded-full">
-                      {totalEligible}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 font-medium text-[#1e2228]">{individualPurchases} Users</td>
-                  <td className="px-6 py-4 font-medium text-[#1e5f2e]">{membershipAccess} Active Members</td>
-                </tr>
-              )
-            })}
-            {(!masterclasses || masterclasses.length === 0) && (
-              <AdminEmptyRow colSpan={4} text="No recordings found." art={MirrorCentredArt} />
-            )}
-          </tbody>
-        </table>
-      </div>
+      <AdminRecordingList items={items} ready={ready} />
     </div>
   )
 }

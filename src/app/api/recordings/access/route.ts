@@ -11,16 +11,17 @@
  *
  * Security:
  *   - Requires authenticated session.
- *   - YouTube URL is NEVER stored in the frontend or Sanity directly.
- *   - The URL is fetched from Sanity server-side and returned only if authorized.
+ *   - The video link is stored in Supabase (class_recordings), never in Sanity,
+ *     because Sanity content is public.
+ *   - It is read server-side and returned only if authorized.
  *   - Browser never sees the YouTube URL unless access is granted.
  */
 
 import { NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { ok, fail, unauthorized, serverError } from '@/lib/api/response'
-import { client as sanityClient } from '@/sanity/lib/client'
-import { groq } from 'next-sanity'
+import { getRecordingVideoId } from '@/lib/recordings'
+import { youTubeLink } from '@/utils/youtube'
 import { recordingAccessSchema } from '@/lib/security/validation'
 import { checkRateLimit, rateLimitExceededResponse, RATE_LIMIT_PRESETS } from '@/lib/security/rateLimit'
 
@@ -70,20 +71,15 @@ export async function GET(req: NextRequest) {
       return fail('Access denied. Please enroll in this class or subscribe to a membership.', 403)
     }
 
-    // 4. Fetch the YouTube URL from Sanity (server-side only)
-    const recording = await sanityClient.fetch(
-      groq`*[_type == "masterclass" && _id == $classId][0] {
-        "recordingUrl": recordingUrl
-      }`,
-      { classId }
-    )
+    // 4. Access is granted, so read the private video id
+    const videoId = await getRecordingVideoId(classId)
 
-    if (!recording?.recordingUrl) {
+    if (!videoId) {
       return fail('Recording is not yet available for this class.', 404)
     }
 
     return ok({
-      recordingUrl: recording.recordingUrl,
+      recordingUrl: youTubeLink(videoId),
       accessType: hasEnrollment ? 'enrollment' : 'membership',
     })
 

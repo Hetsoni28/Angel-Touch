@@ -18,8 +18,9 @@ export const instant = false
 /**
  * Customer portal shell.
  *  - Phones: an app — own top bar (PortalAppBar), full-width screens, bottom tabs.
- *    The marketing header/footer are hidden here (see Header.tsx / Footer.tsx).
+ *    The marketing header is hidden here (see Header.tsx).
  *  - Tablet/desktop: site header + sidebar navigation.
+ *  - The site footer is never shown here (see Footer.tsx).
  */
 export default async function CustomerLayout({ children }: { children: React.ReactNode }) {
   await connection()

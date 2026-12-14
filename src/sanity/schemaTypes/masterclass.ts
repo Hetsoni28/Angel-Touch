@@ -135,12 +135,8 @@ export const masterclassType = defineType({
       type: 'string',
       description: 'e.g., 2 Hours, 90 Mins, or 1 Day Workshop',
     }),
-    defineField({
-      name: 'recordingUrl',
-      title: 'YouTube Unlisted Recording URL (Optional)',
-      type: 'url',
-      description: 'Paste the YouTube Unlisted link here AFTER the live class is finished to provide recording access.',
-    }),
+    // No recording link here on purpose: everything in Sanity is public.
+    // Links are added in the website, Admin → Recordings.
     defineField({ name: 'seo', title: 'SEO', type: 'seo' }),
   ],
   preview: {

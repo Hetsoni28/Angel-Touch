@@ -6,6 +6,7 @@
  */
 import { createClient } from '@/lib/supabase/server'
 import { client } from '@/sanity/lib/client'
+import { getRecordedClassIds } from '@/lib/recordings'
 import type { MasterclassListItem } from '@/sanity/lib/types'
 
 export * from './portalFormat'
@@ -16,8 +17,7 @@ export type PortalClass = MasterclassListItem & { duration?: string; hasRecordin
 
 const CLASS_FIELDS = `_id, title, slug, date, time, duration, shortDescription,
   "imageUrl": coalesce(image.asset->url, mainImage.asset->url),
-  "imageAlt": coalesce(image.alt, mainImage.alt),
-  "hasRecording": defined(recordingUrl)`
+  "imageAlt": coalesce(image.alt, mainImage.alt)`
 
 export async function getPortalData(userId: string) {
   const supabase = await createClient()
@@ -45,7 +45,7 @@ export async function getPortalData(userId: string) {
     ? `*[_type == "masterclass" && date < now()] | order(date desc) { ${CLASS_FIELDS} }`
     : `*[_type == "masterclass" && _id in $ids && date < now()] | order(date desc) { ${CLASS_FIELDS} }`
 
-  const [joined, recordings] = await Promise.all([
+  const [joinedClasses, pastClasses] = await Promise.all([
     confirmedIds.length
       ? client.fetch<PortalClass[]>(`*[_type == "masterclass" && _id in $ids] | order(date asc) { ${CLASS_FIELDS} }`, { ids: confirmedIds }).catch(() => [])
       : Promise.resolve([] as PortalClass[]),
@@ -53,6 +53,11 @@ export async function getPortalData(userId: string) {
       ? client.fetch<PortalClass[]>(recordingsQuery, { ids: confirmedIds }).catch(() => [])
       : Promise.resolve([] as PortalClass[]),
   ])
+
+  const recorded = await getRecordedClassIds([...new Set([...joinedClasses, ...pastClasses].map((c) => c._id))])
+  const withRecording = (c: PortalClass): PortalClass => ({ ...c, hasRecording: recorded.has(c._id) })
+  const joined = joinedClasses.map(withRecording)
+  const recordings = pastClasses.map(withRecording)
 
   const upcoming = joined.filter((c) => new Date(c.date) >= now)
   const past = joined.filter((c) => new Date(c.date) < now).reverse()

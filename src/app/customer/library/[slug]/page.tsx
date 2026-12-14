@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { client } from '@/sanity/lib/client'
+import { getRecordedClassIds, getRecordingVideoId } from '@/lib/recordings'
 import { connection } from 'next/server'
 import Link from 'next/link'
 import { VideoPlayerLocked } from '@/components/organisms/VideoPlayerLocked'
@@ -10,14 +11,6 @@ import { MirrorCentredArt } from '@/components/atoms/PortalArt'
 import { RecordingUnavailableAlert } from '@/components/molecules/RecordingUnavailableAlert'
 
 export const instant = false
-
-// Helper to extract YouTube ID
-function getYouTubeId(url: string) {
-  if (!url) return null
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/
-  const match = url.match(regExp)
-  return match && match[2].length === 11 ? match[2] : null
-}
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -40,8 +33,7 @@ export default async function VideoPlayerPage({ params }: PageProps) {
     *[_type == "masterclass" && slug.current == $slug][0] {
       _id,
       title,
-      date,
-      recordingUrl
+      date
     }
   `
   const masterclass = await client.fetch(query, { slug })
@@ -60,7 +52,8 @@ export default async function VideoPlayerPage({ params }: PageProps) {
 
   // Ensure this is actually a past class that has a recording
   const isPast = new Date(masterclass.date) < new Date()
-  if (!isPast || !masterclass.recordingUrl) {
+  const hasRecording = isPast && (await getRecordedClassIds([masterclass._id])).has(masterclass._id)
+  if (!hasRecording) {
     return <RecordingUnavailableAlert title={masterclass.title} classDate={masterclass.date} />
   }
 
@@ -113,7 +106,8 @@ export default async function VideoPlayerPage({ params }: PageProps) {
     )
   }
 
-  const youtubeId = getYouTubeId(masterclass.recordingUrl)
+  // Access is granted, so the private video id may now be read
+  const youtubeId = await getRecordingVideoId(masterclass._id)
 
   return (
     <VideoPlayerUnlocked 
