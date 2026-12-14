@@ -32,7 +32,7 @@ export const DEFAULT_OG_IMAGE: SeoImage = {
 /**
  * The image to put in og:image / twitter:image. Page photos are 700–900 KB and
  * WhatsApp skips preview thumbnails that heavy, so use the light 1200×630 copy
- * from /public/og (scripts/make-og-images.mjs), or ask Sanity's CDN for one.
+ * from /public/og (listed in ogImages.ts), or ask Sanity's CDN for one.
  */
 export function shareImage(image: SeoImage): SeoImage {
   const copy = OG_IMAGE_COPIES[image.url]
