@@ -9,7 +9,7 @@ import { getDashboardNavItems, isNavActive } from './DashboardSidebar'
 
 /**
  * Phone tab bar for the customer portal: the lotus pond from the welcome card, seen at
- * the waterline. A lotus leaf floats under the current tab; tap another and it drifts
+ * the waterline. A leaf floats under the current tab; tap another and it drifts
  * over, pushing the water ahead of it. The movement lives in lib/pond.ts.
  * Five large targets, labels always visible, room for the iPhone home indicator.
  * Sign out lives on the Profile tab.
@@ -77,11 +77,14 @@ export function DashboardBottomBar({ isAdmin = false }: { isAdmin?: boolean }) {
         className="at-pond-leaf"
         style={{ '--x': (start / 100).toFixed(4), '--turn': leafTurn(start).toFixed(2), top: SURFACE_Y } as CSSProperties}
       >
-        <svg viewBox="-30 -30 60 60" fill="none" strokeLinecap="round" strokeLinejoin="round">
-          {/* tint printed off the line, as in the other drawings */}
-          <path d="M0 -9.5L4.0 -25.1Q11.5 -25.2 16.4 -19.4Q22.5 -15.4 24.5 -8.3Q28.0 -1.6 25.0 5.4Q24.3 12.8 18.8 17.7Q14.4 23.9 6.8 24.4Q0.0 27.1 -6.9 24.8Q-14.4 23.8 -18.8 17.7Q-24.8 13.1 -24.9 5.4Q-27.3 -1.6 -24.3 -8.3Q-22.8 -15.6 -16.3 -19.4Q-11.3 -24.7 -4.0 -25.4Z" fill="#edc179" transform="translate(1.3 1.6)" />
-          <path d="M0 -9.5L4.0 -25.1Q11.5 -25.2 16.4 -19.4Q22.5 -15.4 24.5 -8.3Q28.0 -1.6 25.0 5.4Q24.3 12.8 18.8 17.7Q14.4 23.9 6.8 24.4Q0.0 27.1 -6.9 24.8Q-14.4 23.8 -18.8 17.7Q-24.8 13.1 -24.9 5.4Q-27.3 -1.6 -24.3 -8.3Q-22.8 -15.6 -16.3 -19.4Q-11.3 -24.7 -4.0 -25.4Z" fill="#e3efe0" stroke="#1e5f2e" strokeWidth="1.6" />
-          <path d="M2.6 -5.4Q5.3 -10.8 7.5 -15.8L7.3 -22.0M7.5 -15.8L12.5 -19.3M4.8 -3.6Q9.3 -7.5 14.1 -10.4L16.9 -15.9M14.1 -10.4L20.1 -11.1M6.0 -0.0Q12.0 0.6 17.5 -0.1L23.0 -3.0M17.5 -0.1L22.8 2.8M5.3 2.8Q10.7 5.4 15.5 8.1L21.7 8.1M15.5 8.1L18.9 13.2M2.9 5.2Q5.4 10.7 8.5 15.3L13.7 18.7M8.5 15.3L8.5 21.4M0.3 6.0Q1.3 11.9 0.9 17.5L3.9 22.9M0.9 17.5L-1.9 22.9M-3.2 5.1Q-6.7 10.0 -9.3 14.8L-9.9 21.0M-9.3 14.8L-14.7 17.7M-5.4 2.6Q-11.1 4.6 -15.8 7.5L-19.6 12.4M-15.8 7.5L-21.9 7.1M-6.0 -0.2Q-12.0 0.1 -17.5 -0.5L-23.1 2.2M-17.5 -0.5L-22.7 -3.7M-4.9 -3.4Q-9.8 -6.9 -14.4 -10.0L-20.5 -10.8M-14.4 -10.0L-17.0 -15.5M-2.7 -5.3Q-6.0 -10.4 -7.9 -15.6L-13.0 -19.2M-7.9 -15.6L-7.7 -21.7" stroke="#b4d2b3" strokeWidth="1" />
+        <svg viewBox="-40 -24 80 48" fill="none" strokeLinecap="round" strokeLinejoin="round">
+          {/* its shadow in the water, then the sunlit side and the shaded side */}
+          <path d="M-31 7.5C-27 -11 -8 -20.5 11 -18.5C22 -17.3 28 -11 38.5 -10C33 2 21 19 -3 19C-17 19 -27 14.5 -31 7.5Z" fill="#143f1e" transform="translate(0 3)" />
+          <path d="M-31 7.5C-27 -11 -8 -20.5 11 -18.5C22 -17.3 28 -11 38.5 -10C33 2 21 19 -3 19C-17 19 -27 14.5 -31 7.5Z" fill="#b5dbac" />
+          <path d="M-31 7.5C-12 2.5 12 -3.5 38.5 -10C33 2 21 19 -3 19C-17 19 -27 14.5 -31 7.5Z" fill="#8ec288" />
+          <path d="M-17 3.8C-16 -3 -13 -8 -8 -12M15 -4.2C18 -8 21 -10.5 25 -12M-19 4.3C-15 9 -11 12 -6 14M15 -4.2C18 -1 20 .5 23 1.5" stroke="#68a568" strokeWidth="1.1" />
+          <path d="M-39 10.5C-37 9.5 -34 8.3 -31 7.5C-12 2.5 12 -3.5 38.5 -10" stroke="#5c9a5f" strokeWidth="1.3" />
+          <path d="M-31 7.5C-27 -11 -8 -20.5 11 -18.5C22 -17.3 28 -11 38.5 -10C33 2 21 19 -3 19C-17 19 -27 14.5 -31 7.5ZM-39 10.5C-37 9.5 -34 8.3 -31 7.5" stroke="#174f26" strokeWidth="1.6" />
         </svg>
       </div>
 

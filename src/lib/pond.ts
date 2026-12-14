@@ -2,7 +2,7 @@
  * The water in the customer's phone menu (DashboardBottomBar).
  *
  * The surface is a row of points that pull on their neighbours, so a push at one place
- * travels outwards, meets the ends and dies away. The lotus leaf is a spring on top: it
+ * travels outwards, meets the ends and dies away. The leaf is a spring on top: it
  * pushes the water as it moves, and rides whatever comes back. Nothing is keyframed.
  *
  * It only runs while something is moving. Positions across are 0-100 (per cent of the
@@ -44,8 +44,8 @@ export function liftAt(tab: number, leaf: number) {
   return t * t * (3 - 2 * t)
 }
 
-/** A leaf drifts round as it goes, so it comes to rest differently on every tab. */
-export const leafTurn = (leaf: number) => leaf * 1.5 - 50
+/** The leaf turns a little as it drifts, so it comes to rest differently on every tab. */
+export const leafTurn = (leaf: number) => (leaf - 50) * 0.16
 
 export interface PondParts {
   root: HTMLElement

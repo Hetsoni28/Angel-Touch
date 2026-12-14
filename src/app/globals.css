@@ -446,7 +446,8 @@ html:has(#at-intro-pending):not([data-intro-open]) :is(.at-hero-word > span, .at
 /* ── Customer phone menu (organisms/DashboardBottomBar.tsx, moved by lib/pond.ts) ── */
 .at-pond { container-type: inline-size; }
 .at-pond-leaf {
-  position: absolute; left: -29px; width: 58px; height: 58px; margin-top: -25px;
+  --w: min(70px, 20cqw); /* never wider than its tab */
+  position: absolute; left: calc(var(--w) / -2); width: var(--w); height: calc(var(--w) * 0.6); margin-top: -18px;
   transform: translate3d(calc(var(--x) * 100cqw), calc(var(--ride, 0) * -1px), 0) rotate(calc(var(--turn) * 1deg));
 }
 .at-pond-tab {
@@ -458,6 +459,6 @@ html:has(#at-intro-pending):not([data-intro-open]) :is(.at-hero-word > span, .at
 .at-pond-mark {
   width: 25px; height: 25px; stroke-width: 1.5;
   color: #fff;
-  color: color-mix(in srgb, #1e5f2e calc(var(--lift, 0) * 100%), #fff);
+  color: color-mix(in srgb, #123f1d calc(var(--lift, 0) * 100%), #fff);
   transform: translateY(calc(var(--lift, 0) * -21px - var(--ride, 0) * 1px)) rotate(calc(var(--tilt, 0) * 1deg));
 }

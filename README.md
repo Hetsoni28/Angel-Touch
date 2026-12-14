@@ -52,7 +52,7 @@ The butterfly lands on whichever box you are in. It folds its wings while a pass
 <p align="center">
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/menu-still.jpg">
-  <img src="docs/readme/menu.webp" width="390" alt="The phone menu. A lotus leaf floats across green water to the tab that was tapped.">
+  <img src="docs/readme/menu.webp" width="390" alt="The phone menu. A leaf floats across green water to the tab that was tapped.">
 </picture>
 </p>
 
