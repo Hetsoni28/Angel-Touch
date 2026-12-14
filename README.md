@@ -1,156 +1,169 @@
-<div align="center">
-  <img src="./public/logo.svg" alt="Angel Touch Logo" width="300" />
+<img src="docs/readme/header.svg" width="100%" alt="Angel Touch. A brass pot pours warm oil into the name until the letters are full.">
 
-  # Angel Touch by Heena Thaker
-  
-  **Premium Ayurvedic Wellness & E-Commerce Platform**
+Angel Touch is a women-only beauty parlour, Ayurvedic salon and academy in Satellite, Ahmedabad, run by Heena Thaker. This is its website: the public pages, the customer area, the admin area and the content studio, in one Next.js app.
 
-  <p align="center">
-    <img src="https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js 16" />
-    <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-    <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
-    <img src="https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" />
-    <img src="https://img.shields.io/badge/Sanity-F03E2F?style=for-the-badge&logo=sanity&logoColor=white" alt="Sanity" />
-  </p>
-</div>
+It is live at **[www.angeltouch.in](https://www.angeltouch.in)**.
 
----
+<br>
 
-## 📖 Overview
+<a href="https://www.angeltouch.in">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/home-still.jpg">
+  <img src="docs/readme/home.webp" width="100%" alt="The home page. Oil falls onto one treatment photo and the next one spreads out from where it lands.">
+</picture>
+</a>
 
-A full-stack, highly secure, and highly optimized web application built for Angel Touch. This platform provides:
-*   🌿 **Premium Ayurvedic Treatments:** Inquiry and booking system.
-*   🛍️ **E-Commerce Shop:** Physical Ayurvedic product sales.
-*   🎓 **Masterclass Platform:** A robust, custom-built LMS for live online classes and a secure recorded video library.
-*   💳 **Membership Subscriptions:** Recurring revenue model for access to the past recording vault.
+In Shirodhara, warm oil falls in a thin, steady stream onto the forehead. On the home page the same stream falls on one treatment and opens the next. It is a small WebGL shader written for this page, and it stops drawing when nothing moves: [`pourRenderer.ts`](src/lib/pourRenderer.ts).
 
----
+<br>
 
-## 🛠 Tech Stack & Architecture
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/steam-dark.svg">
+  <img src="docs/readme/steam-light.svg" align="right" width="136" alt="">
+</picture>
 
-*   **Frontend Framework:** Next.js 16 (App Router, Turbopack enabled)
-*   **Language:** Strict TypeScript
-*   **Styling & UI:** Tailwind CSS, Framer Motion (Animations), custom Atomic Design architecture
-*   **Database & Auth:** Supabase (PostgreSQL, Row Level Security, Secure Email Auth)
-*   **CMS:** Sanity.io (Headless content management)
-*   **Forms & Validation:** React Hook Form + Zod
-*   **Lead Generation:** Direct WhatsApp routing (`wa.me`)
+## What is in it
 
----
+**Treatments and services.** The full salon menu, with a page for each main service. No prices: every booking goes to the salon's WhatsApp.
 
-## 📂 Project Structure (Strict Atomic Design)
+**Academy.** The courses Heena Thaker teaches, with what each one covers.
 
-This project strictly follows the **Atomic Design** methodology to ensure frontend scalability. **Do not deviate from this pattern.**
+**Classes.** Live online classes on making Ayurvedic products, and recordings of past ones for the people allowed to watch them.
+
+**Shop.** It shows "almost ready" until the first product is published, then turns into a catalogue by itself.
+
+**Customer area.** Classes, recordings, membership, payments and profile.
+
+**Admin.** Customers, enrolments, memberships, payments and recording links, and a button to give someone a class or take it back.
+
+Online payment with Razorpay is built and switched off. While it is off, classes and membership go to WhatsApp too.
+
+<br>
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/sign-in-still.jpg">
+  <img src="docs/readme/sign-in.webp" width="100%" alt="The sign-in page. A butterfly leaves a lotus and lands on the box being filled in.">
+</picture>
+
+The butterfly lands on whichever box you are in. It folds its wings while a password is hidden and opens them when you show it, and the lotus opens as you type. The flight is worked out every frame, so it never takes the same route twice: [`butterfly.ts`](src/lib/butterfly.ts).
+
+<br>
+
+<p align="center">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/menu-still.jpg">
+  <img src="docs/readme/menu.webp" width="390" alt="The phone menu. A lotus leaf floats across green water to the tab that was tapped.">
+</picture>
+</p>
+
+The customer menu on phones is a pond. Tap a tab and the leaf drifts over, pushing the water ahead of it; the wave reaches the far side and comes back. The water is 61 points pulling on their neighbours, with no keyframes: [`pond.ts`](src/lib/pond.ts).
+
+All of this holds still for anyone whose device asks for less motion.
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/jali-dark.svg">
+  <img src="docs/readme/jali-light.svg" align="right" width="136" alt="">
+</picture>
+
+## Where things live
+
+| | | |
+|---|---|---|
+| **Words and photos** | Sanity, edited at `/studio` | The salon changes its own site. An edit shows about a minute after publishing. |
+| **People** | Supabase | Accounts, enrolments, memberships, payments. Row level security means a customer can only read their own rows. |
+| **Recording links** | Supabase, `class_recordings` | Not in Sanity, because anyone can read what is in Sanity. Only the server reads this table, after checking who is asking. |
+| **Bookings and questions** | WhatsApp | There is no inbox to look after. Every link is built in [`whatsapp.ts`](src/utils/whatsapp.ts). |
 
 ```text
-angel-touch/
-├── public/                 # Static assets, fonts, and logos
-├── src/
-│   ├── app/                # Next.js 16 App Router (Pages, Layouts, Route Handlers)
-│   │   ├── (auth)/         # Grouped authentication routes
-│   │   ├── actions/        # Next.js Server Actions (Auth, Forms)
-│   │   └── api/            # API Endpoints
-│   ├── components/         # ⚠️ STRICT ATOMIC DESIGN FOLDER
-│   │   ├── atoms/          # Smallest pieces (Buttons, Inputs, FadeIn wrappers)
-│   │   ├── molecules/      # Grouped atoms (Breadcrumbs, Form Fields, WhatsApp CTA)
-│   │   └── organisms/      # Complex sections (Header, Hero, Product Grids, Forms)
-│   ├── lib/
-│   │   └── supabase/       # Supabase wrappers (Server, Client, Middleware, Guards)
-│   ├── sanity/             # Sanity CMS schemas and GROQ queries
-│   └── utils/              # Helper functions (WhatsApp routing, string formatters)
-├── supabase/
-│   └── migrations/         # Critical SQL schema definitions and RLS policies
-└── CLASSES_ARCHITECTURE.md # 📚 Business logic rules for the LMS
+src/
+  app/            pages, API routes and server actions
+  components/     atoms, then molecules, then organisms
+  lib/            animations, SEO, payments, Supabase access
+  sanity/         content types and queries
+supabase/
+  migrations/     the database, in order
 ```
 
----
+<br>
 
-## 🚀 Full Setup Guide for New Developers
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/lep-dark.svg">
+  <img src="docs/readme/lep-light.svg" align="right" width="136" alt="">
+</picture>
 
-Follow these steps precisely to get the Angel Touch environment running on your local machine.
+## Run it
 
-### Step 1: Clone the Repository
+You need Node 20.9 or newer.
+
 ```bash
 git clone https://github.com/Hetsoni28/Angel-Touch.git
 cd Angel-Touch
-```
-
-### Step 2: Install Node Dependencies
-Make sure you are using a recent version of Node.js (v18+ recommended).
-```bash
 npm install
 ```
 
-### Step 3: Setup Environment Variables
-Ask the lead developer for the `.env.local` file, or create it in the root folder and fill in these keys from the Supabase and Sanity dashboards:
+Make a file called `.env.local` in the main folder:
+
 ```env
-# Next.js Site URL (Required for Supabase auth redirects and SEO)
-NEXT_PUBLIC_SITE_URL=https://angeltouch.in
+NEXT_PUBLIC_SITE_URL=http://localhost:3002
 
-# Supabase Keys (Find these in Project Settings -> API)
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+# Supabase: Project Settings, API
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
 
-# Sanity CMS Keys
-NEXT_PUBLIC_SANITY_PROJECT_ID=uy2nrh30
+# Sanity: sanity.io/manage
+NEXT_PUBLIC_SANITY_PROJECT_ID=
 NEXT_PUBLIC_SANITY_DATASET=production
 ```
 
-### Step 4: Supabase Database Setup
-Since this project relies heavily on PostgreSQL and Row Level Security, your database must be in sync. 
-If you are linking to the live/staging remote database, you don't need to do anything (the schema is already live). 
-If you are setting up a *local* Supabase instance for testing:
-1. Install Supabase CLI: `npm i -g supabase`
-2. Run `supabase start`
-3. The migrations in `supabase/migrations/` will automatically apply to your local database.
-
-### Step 5: Sanity CMS Setup
-The Sanity Studio is built directly into this Next.js app! You do not need to run a separate Sanity server.
-Just make sure your Sanity Project ID is correct in your `.env.local` file. 
-
-### Step 6: Start the Development Server
 ```bash
 npm run dev
 ```
-*   **Website:** Open [http://localhost:3002](http://localhost:3002)
-*   **CMS Dashboard:** Open [http://localhost:3002/studio](http://localhost:3002/studio) (Login with the authorized Sanity account).
 
----
+The site opens on [localhost:3002](http://localhost:3002) and the content studio on [localhost:3002/studio](http://localhost:3002/studio).
 
-## 🔐 Database & Security Model (Supabase)
+For a new Supabase project, run the files in [`supabase/migrations`](supabase/migrations) in order. To switch payments on, set `NEXT_PUBLIC_PAYMENTS_ENABLED=true`, add the Razorpay keys (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`) and build again.
 
-The database is built on PostgreSQL via Supabase and relies heavily on **Row Level Security (RLS)**.
+<br>
 
-*   **Zero-Trust Architecture:** Tables (`profiles`, `class_enrollments`, `memberships`, `payments`, `recording_access`) are completely locked by default.
-*   **Customer Access:** Users can only `SELECT`, `UPDATE`, or `INSERT` their own data based on their `auth.uid()`.
-*   **Admin Access:** Defined by the `is_admin` boolean in the `profiles` table. Handled via a secure `is_admin()` SQL function that bypasses customer restrictions.
-*   **Server Actions:** For privileged operations (e.g., verifying a payment and generating a membership), use `createServiceClient()` to safely bypass RLS on the server. For all user-facing queries, always use `createClient()`.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/mirror-dark.svg">
+  <img src="docs/readme/mirror-light.svg" align="right" width="136" alt="">
+</picture>
 
----
+## Who can watch a recording
 
-## 📚 Business Logic: Classes & Memberships
+1. Someone who joined the live class can watch that class's recording, free.
+2. Someone with an active membership can watch the past classes in the library.
+3. Nobody else. They see a locked page.
 
-Before modifying any code related to the Masterclasses, you **must** read `CLASSES_ARCHITECTURE.md` in the root directory. 
+A membership does not include new live classes. Those are always bought one at a time. The full rules are in [`CLASSES_ARCHITECTURE.md`](CLASSES_ARCHITECTURE.md); read them before changing anything about classes.
 
-**The Core Rules:**
-1.  **Live Classes:** Sold strictly as one-time ticket purchases.
-2.  **Attendees:** Get the recording of their specific class for free.
-3.  **Memberships:** Grants access to the **past Recorded Library** for customers who missed the live sessions. Memberships do *not* grant free access to future live classes.
-4.  **Capacity:** There are no hard limits on Zoom class capacity.
+<br>
 
----
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/scissors-dark.svg">
+  <img src="docs/readme/scissors-light.svg" align="right" width="136" alt="">
+</picture>
 
-## ⚠️ Important Rules for Developers
+## Before you change something
 
-1.  **Atomic Design:** Do NOT create a `templates` folder. All high-level sections belong in `organisms/`. Do not invent random subfolders inside the components directory.
-2.  **Next.js 16 Features:** 
-    *   `params` in dynamic routes (e.g., `[slug]/page.tsx`) is now an `async Promise<{slug: string}>`. It **must** be `await`ed before reading properties.
-    *   `export const revalidate` is generally incompatible with Turbopack caching. Use `export const instant = false` for dynamic caching rules.
-3.  **Inquiries:** Do not build custom inquiry dashboards or databases. All treatment, class, and product inquiries are routed directly to the client's business WhatsApp using `src/utils/whatsapp.ts`.
-4.  **UI Brand Guidelines:** Keep the footer light (`#faf8f2`). Never add "Add to Cart" buttons or prices to the Ayurvedic Treatments pages (treatments are for inquiry/booking only).
+- Components go in `atoms`, `molecules` or `organisms`. No other folders beside them.
+- Treatments never get a price or an "Add to cart" button.
+- Customer pages read the database with `createClient()`, so row level security applies. `createServiceClient()` skips it. Use that one only on the server, after checking who is asking.
+- Public pages keep Sanity content for a minute with `'use cache'`. Never cache anything that depends on who is signed in.
+- No invented reviews, services or results. Names come from Sanity exactly as the salon wrote them.
+- This is Next.js 16, and it differs from older versions. The guides are in `node_modules/next/dist/docs`.
 
----
-<div align="center">
-  <i>Designed & Developed by HNTech</i>
-</div>
+<br>
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/diya-dark.svg">
+  <img src="docs/readme/diya-light.svg" width="104" alt="">
+</picture>
+<br>
+Designed and developed by HNTech
+</p>
