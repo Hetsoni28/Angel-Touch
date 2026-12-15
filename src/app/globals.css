@@ -188,6 +188,113 @@ p, li, blockquote { text-wrap: pretty; }
 .at-btn-ghost:hover .arrow,
 .at-link:hover .arrow { transform: translateX(3px); }
 
+/* ── Contact: the doorstep (atoms/DoorstepScene.tsx) ───────────────────────── */
+/* The sky over Ahmedabad now. Everything in the drawing takes its colour from here. */
+.at-doorstep {
+  --line: #1e5f2e; --paper: #fffdf6; --tint: #d5e7d3; --gold: #edc179; --leaf: #8fbf8a; --leaf-line: #2e7a3a; --bark: #c9b08a;
+  --window: #dcebe0; --inside: #f6dfae; --far: #cfe3d0; --far-window: #e6f1e4; --path: #f3ead6; --road: #d8d6c8; --shade: rgb(30 34 40 / 0.14);
+  --clay: #d9733f; --sun: #f6d48e; --ink: #1e2228; --accent: #1e5f2e;
+  position: relative; overflow: hidden; color: var(--ink); background: linear-gradient(#cfe6d6, #f3f2e2 58%, #faf3e0);
+  padding-bottom: 88vw;
+}
+.at-doorstep::before, .at-doorstep::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 1.8s ease; }
+.at-doorstep::before { background: linear-gradient(#f2d9ae, #f8c98e 48%, #f6dcb0); }
+.at-doorstep::after { background: linear-gradient(#0c2317, #173c28 60%, #2a5a3c); }
+.at-doorstep[data-sky='dusk']::before, .at-doorstep[data-sky='night']::after { opacity: 1; }
+.at-doorstep[data-sky='dusk'] {
+  --far: #dcb27e; --far-window: #fbe6b0; --window: #fbe3a6; --inside: #fbd98a; --sun: #f0934f; --paper: #fff6e4; --path: #f1dcb6; --road: #cdb994; --leaf: #86a86f;
+}
+.at-doorstep[data-sky='night'] {
+  --line: #0f2c1b; --paper: #b9cdb4; --tint: #8bac8b; --gold: #e2b566; --leaf: #4f8458; --leaf-line: #1e5f2e; --bark: #85785c; --window: #fbdc93; --inside: #fbd27a;
+  --far: #1f4a31; --far-window: #d9b866; --path: #7f987f; --road: #35503f; --shade: rgb(0 0 0 / 0.35); --clay: #c4683a; --ink: #fdf6e6; --accent: #f3cd8b;
+}
+.at-doorstep > * { z-index: 1; }
+.ds-accent { color: var(--accent); }
+.ds-crumbs * { color: inherit !important; }
+.at-doorstep, .at-scene * { transition: color 1.8s ease, fill 1.8s ease, stroke 1.8s ease; }
+.at-scene { position: absolute; left: 0; bottom: 0; width: 100%; height: 92vw; }
+@media (min-width: 640px) { .at-doorstep { padding-bottom: 56vw; } .at-scene { height: 62vw; } }
+@media (min-width: 1024px) {
+  .at-doorstep { height: max(600px, min(calc(100svh - 112px), 900px)); padding-bottom: 0; }
+  .at-scene { height: 100%; }
+}
+.at-scene g, .at-scene path { transform-box: view-box; }
+
+.ds-stars, .ds-moon, .ds-glow, .ds-beam { opacity: 0; transition: opacity 1.8s ease !important; }
+[data-sky='night'] :is(.ds-stars, .ds-moon, .ds-glow), [data-sky='dusk'] .ds-glow { opacity: 1; }
+[data-sky='night'] .ds-beam { opacity: 0.8; }
+[data-sky='night'] .ds-sun > circle { opacity: 0; }
+.ds-halo { opacity: 0.5; }
+.at-scene .ds-door { transition: transform 1.6s cubic-bezier(0.6, 0, 0.2, 1) 0.5s; }
+[data-open='true'] .ds-door { transform: scaleX(0.2); }
+
+/* The postcard (organisms/ContactPostcard.tsx) */
+.at-postcard { background: #fffdf6; border: 1px solid #d9d2bd; box-shadow: 0 30px 60px -44px rgb(30 34 40 / 0.5); }
+.at-writing { line-height: 44px; min-height: 133px; border-bottom: 0 !important; box-shadow: none !important; background: repeating-linear-gradient(transparent 0 43px, #8fae90 43px 44px) local; }
+.at-contact-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 600; color: #1e5f2e; text-decoration: underline; text-decoration-color: rgb(30 95 46 / 0.3); text-underline-offset: 6px; }
+.at-contact-link:hover { text-decoration-color: currentColor; }
+.ds-postmark { opacity: 0.72; mix-blend-mode: multiply; transform: rotate(-9deg); pointer-events: none; }
+.ds-hand { transform-box: view-box; transform-origin: 50% 50%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ds-hang { animation: dsHang 4.2s ease-in-out infinite alternate; }
+  .ds-up { animation-name: dsUp; }
+  .ds-stars circle { animation: dsTwinkle 3.4s ease-in-out infinite alternate; }
+  .ds-halo { transform-box: fill-box; transform-origin: center; animation: dsHalo 5s ease-in-out infinite alternate; }
+  .at-scene .ds-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: artFlame 1.3s ease-in-out infinite; }
+  .ds-auto { animation: dsDrive 19s linear 1.2s infinite both; }
+  .at-scene .ds-wheel { transform-box: fill-box; transform-origin: center; animation: dsRoll 19s linear 1.2s infinite both; }
+  .ds-bump { animation: dsBump 0.28s ease-in-out infinite alternate; }
+  .at-scene .ds-scarf { transform-box: fill-box; transform-origin: 100% 50%; animation: dsScarf 0.9s ease-in-out infinite alternate; }
+  .ds-birds { animation: dsBirds 26s linear 3s infinite both; }
+  .at-scene .ds-bird { transform-box: fill-box; transform-origin: 50% 100%; animation: dsBird 0.42s ease-in-out infinite alternate; }
+  .ds-draw { stroke-dasharray: 1; animation: artDraw 2.2s ease-out 0.4s both; }
+  .ds-hand { transition: transform 0.6s cubic-bezier(0.3, 1.6, 0.6, 1); }
+  .ds-flit { animation: dsFlit 6s ease-in-out infinite alternate; }
+  .ds-postmark { animation: dsStrike 0.42s cubic-bezier(0.3, 0, 0.2, 1); }
+  .ds-ring { transform-box: view-box; transform-origin: 50% 40%; animation: dsRing 5s ease-in-out infinite; }
+  .ds-type { transform-box: fill-box; transform-origin: center; animation: dsType 3s ease-in-out infinite; }
+  .ds-lens { transform-box: fill-box; transform-origin: center; animation: dsLens 6s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+  .ds-flash { animation: dsFlash 6s ease-out infinite both; }
+  .ds-star { transform-box: fill-box; transform-origin: 50% 53%; animation: dsStar 6s cubic-bezier(0.5, 0, 0.2, 1) infinite; }
+  .at-way:hover :is(.ds-ring, .ds-type) { animation-duration: 1.4s; }
+  .at-way:hover :is(.ds-lens, .ds-flash, .ds-star) { animation-duration: 2s; }
+  [data-away='true'] * { animation-play-state: paused !important; }
+}
+/* Standing still, the auto is parked at the door and there are no birds */
+@media (prefers-reduced-motion: reduce) {
+  .ds-auto { transform: translateX(916px); }
+  .ds-birds, .ds-flash { display: none; }
+}
+@keyframes dsHang { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@keyframes dsUp { from { transform: rotate(-2deg); } to { transform: rotate(2.5deg); } }
+@keyframes dsTwinkle { from { opacity: 0.35; } }
+@keyframes dsHalo { from { transform: scale(0.9); opacity: 0.2; } to { transform: scale(1.06); } }
+/* In from the left, a stop at the door, and on */
+@keyframes dsDrive {
+  0% { transform: translateX(-420px); animation-timing-function: cubic-bezier(0.2, 0.5, 0.3, 1); }
+  30% { transform: translateX(916px); }
+  50% { transform: translateX(916px); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.6); }
+  72%, 100% { transform: translateX(1760px); }
+}
+@keyframes dsRoll {
+  0% { transform: rotate(0); animation-timing-function: cubic-bezier(0.2, 0.5, 0.3, 1); }
+  30% { transform: rotate(4500deg); }
+  50% { transform: rotate(4500deg); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.6); }
+  72%, 100% { transform: rotate(7340deg); }
+}
+@keyframes dsBump { from { transform: translateY(0); } to { transform: translateY(-1.6px); } }
+@keyframes dsScarf { from { transform: skewY(-3deg); } to { transform: skewY(5deg) scaleX(0.94); } }
+@keyframes dsBirds { 0% { transform: translate(1660px, 190px); } 32% { opacity: 1; } 40%, 100% { opacity: 0; transform: translate(620px, -60px); } }
+@keyframes dsBird { from { transform: scaleY(1); } to { transform: scaleY(-0.5); } }
+@keyframes dsFlit { 0% { transform: translate(0, 0) rotate(8deg); } 50% { transform: translate(-30px, 8px) rotate(-10deg); } 100% { transform: translate(-44px, -4px) rotate(6deg); } }
+@keyframes dsStrike { 0% { transform: rotate(-15deg) scale(1.7); opacity: 0; } 70% { transform: rotate(-9deg) scale(0.97); opacity: 0.85; } }
+@keyframes dsRing { 0%, 24%, 100% { transform: none; } 4%, 12%, 20% { transform: translateY(-3px) rotate(-9deg); } 8%, 16% { transform: translateY(-3px) rotate(9deg); } }
+@keyframes dsType { 0%, 36%, 100% { transform: none; } 16% { transform: translateY(-5px); } }
+@keyframes dsLens { 0%, 55%, 100% { transform: none; } 70%, 82% { transform: rotate(60deg); } }
+@keyframes dsFlash { 0%, 70%, 92%, 100% { opacity: 0; } 76% { opacity: 1; } }
+@keyframes dsStar { 0%, 60% { transform: none; } 80%, 100% { transform: rotate(72deg); } }
+
 /* ── Treatment menu ────────────────────────────────────────────────────────── */
 /* Where a link into the menu comes to rest: clear of the header, and of the strip of services on phones */
 .at-menu-stop { scroll-margin-top: 148px; }
