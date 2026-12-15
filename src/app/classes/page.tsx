@@ -5,9 +5,9 @@ import { Card } from '@/components/molecules/Card'
 import { Badge } from '@/components/atoms/Badge'
 import { Button } from '@/components/atoms/Button'
 import { EmptyState } from '@/components/molecules/EmptyState'
-import Image from 'next/image'
 import Link from 'next/link'
-import { FadeIn } from '@/components/atoms/FadeIn'
+import { OilScene } from '@/components/atoms/OilScene'
+import { Stage } from '@/components/atoms/Stage'
 import { CalendarArt, MirrorCentredArt } from '@/components/atoms/PortalArt'
 import { BottleArt, DiyaArt, HerbalArt, MortarArt } from '@/components/atoms/SalonArt'
 import { DynamicBreadcrumbs } from '@/components/molecules/DynamicBreadcrumbs'
@@ -30,75 +30,44 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function ClassesPage() {
   const { upcoming, completed } = await getClasses()
+  const next = upcoming[0]
 
   return (
     <div className="min-h-screen bg-[#faf8f2]">
       <JsonLd data={breadcrumbJsonLd([{ name: 'Classes', path: '/classes' }])} />
       
-      {/* ── 2. Brand-Aligned Hero (Matches TreatmentsHero) ── */}
-      <section className="relative w-full min-h-[55vh] sm:min-h-[65vh] md:min-h-[75vh] flex flex-col justify-center overflow-hidden border-b border-[#dde7dd]/60">
-        
-        {/* Full Background Image */}
-        <div className="absolute inset-0 z-0">
-          <Image
-            src="/images/learning_hero.jpg"
-            alt="Ayurvedic skincare formulation masterclass with herbs, oils and glass jars"
-            fill
-            sizes="100vw"
-            className="object-cover object-[center_30%] sm:object-center"
-            loading="eager"
-            fetchPriority="high"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#1e2228]/85 via-[#1e2228]/60 to-[#1e2228]/30 sm:from-[#1e2228]/75" />
-        </div>
-
-        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-10 w-full pt-16 pb-16 sm:pt-24 sm:pb-24 md:pt-32 md:pb-32">
-          <div className="max-w-[640px]">
-            <FadeIn delay={0.1}>
-              <div className="text-white/80 [&_*]:text-white/80">
-                <DynamicBreadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Classes' }]} />
-              </div>
-
-              <h1 className="text-[10px] sm:text-[11px] font-semibold tracking-[0.28em] text-white/85 uppercase mb-4 mt-2">
-                Ayurvedic Formulation Masterclasses with Heena Thaker
-              </h1>
-              <p
-                className="text-[2.2rem] xs:text-[2.6rem] sm:text-[3.6rem] lg:text-[4rem] xl:text-[4.6rem] font-medium text-white leading-[1.05] mb-6 md:mb-8 drop-shadow-md"
-                style={{ fontFamily: 'var(--font-heading)', letterSpacing: '-0.015em' }}
-              >
-                Learn the craft<br />behind the <span className="italic font-normal text-[#edc179]">ritual</span>.
+      <Stage className="at-drawn at-workbench">
+        <div className="max-w-7xl mx-auto px-6 md:px-10 pt-8 lg:pt-0 h-full lg:flex lg:items-center">
+          <div className="lg:w-[456px] xl:w-[552px] lg:py-10">
+            <div className="ds-crumbs -mb-4 sm:-mb-6">
+              <DynamicBreadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Classes' }]} />
+            </div>
+            <p
+              className="text-[2.7rem] sm:text-[3.8rem] xl:text-[4.6rem] font-medium leading-[1.02]"
+              style={{ fontFamily: 'var(--font-heading)', letterSpacing: '-0.025em' }}
+            >
+              Learn the craft behind the <em className="font-normal text-[#edc179]">ritual</em>.
+            </p>
+            <h1 className="mt-5 text-[16px] md:text-[17px] font-semibold leading-[1.5]" style={{ fontFamily: 'var(--font-sans)', color: 'inherit' }}>
+              Ayurvedic Formulation Masterclasses with Heena Thaker
+            </h1>
+            {next && (
+              <p className="mt-2 text-[16px] leading-[1.6]">
+                Next class: {next.title}, {fmtWeekday(next.date)} {fmtDayMonth(next.date)}
               </p>
-            </FadeIn>
-
-            <FadeIn delay={0.2}>
-              <span className="gold-rule mb-6 md:mb-8 block drop-shadow-sm" />
-            </FadeIn>
-
-            <FadeIn delay={0.3}>
-              <p className="text-[15px] md:text-[17px] text-white/95 leading-[1.8] max-w-lg mb-8 md:mb-10 drop-shadow-md font-medium">
-                Focused classes designed to teach you how Ayurvedic products are made, guided through the Angel Touch approach.
-              </p>
-            </FadeIn>
-
-            <FadeIn delay={0.4}>
-              <div className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-start">
-                <Link
-                  href="/classes#upcoming"
-                  className="inline-flex items-center justify-center px-8 py-4 bg-white hover:bg-[#2e7a3a] text-[#1e2228] hover:text-white text-[11px] font-semibold tracking-[0.18em] uppercase transition-colors duration-200 text-center"
-                >
-                  Explore Upcoming Classes
-                </Link>
-                <Link
-                  href="/classes#completed"
-                  className="inline-flex items-center justify-center px-8 py-4 bg-transparent border border-white text-white hover:bg-white hover:text-[#1e2228] text-[11px] font-semibold tracking-[0.18em] uppercase transition-colors duration-200 backdrop-blur-sm text-center"
-                >
-                  See Completed Classes
-                </Link>
-              </div>
-            </FadeIn>
+            )}
+            <div className="mt-7 flex flex-col sm:flex-row gap-3">
+              <Link href="/classes#upcoming" className="at-btn-ghost !bg-[#fffdf6] !border-[#fffdf6] hover:!bg-[#edc179] hover:!border-[#edc179] hover:!text-[#1e2228]">
+                Upcoming classes
+              </Link>
+              <Link href="/classes#completed" className="at-btn-ghost !bg-transparent !border-[#cfe0bf] !text-[#fffdf6] hover:!bg-[#fffdf6] hover:!text-[#1e2228]">
+                Completed classes
+              </Link>
+            </div>
           </div>
+          <OilScene />
         </div>
-      </section>
+      </Stage>
 
       {/* ── 3. Editorial Transition ── */}
       <section className="max-w-4xl mx-auto px-6 py-32 text-center">

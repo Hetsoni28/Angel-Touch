@@ -295,6 +295,116 @@ p, li, blockquote { text-wrap: pretty; }
 @keyframes dsFlash { 0%, 70%, 92%, 100% { opacity: 0; } 76% { opacity: 1; } }
 @keyframes dsStar { 0%, 60% { transform: none; } 80%, 100% { transform: rotate(72deg); } }
 
+/* ── Drawn heroes: About, Classes, Shop ────────────────────────────────────── */
+.at-drawn { position: relative; overflow: hidden; }
+.at-drawn > * { z-index: 1; }
+
+/* About: a herb bed cut open at the soil (atoms/GardenScene.tsx) */
+.at-garden {
+  --line: #1e5f2e; --paper: #fffdf6; --leaf: #a9cf9f; --leaf-line: #2e7a3a; --gold: #edc179; --gold-deep: #c99a4c; --bloom: #df7a4b; --rose: #efb3a0; --crown: #c3dfb9; --lilac: #d9cbe6; --bark: #d3bd97;
+  --soil-1: #2a6b3a; --soil-2: #1f5530; --soil-3: #163f24; --root: #cfe0bf; --parch: #f1e3bd; --clay: #b9633c; --stone: #7d9a82;
+  background: linear-gradient(#dcebd9, #f7f3e2 62%); padding-bottom: 82vw;
+}
+.gd-scene { height: 106vw; }
+.gd-names { fill: #fdf6e6; stroke: var(--soil-1); stroke-width: 7px; paint-order: stroke; font-family: var(--font-heading); font-style: italic; font-size: 32px; }
+.at-scene .at-wing { transform-box: fill-box; transform-origin: center; }
+@media (min-width: 640px) { .at-garden { padding-bottom: 62vw; } .gd-scene { height: 72vw; } .gd-names { font-size: 24px; } }
+@media (min-width: 1024px) {
+  .at-garden { height: max(620px, min(calc(100svh - 112px), 900px)); padding-bottom: 0; }
+  .gd-scene { height: 100%; } .gd-names { font-size: 21px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gd-grow { transform-origin: 0 0; animation: gdGrow 1.5s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+  .gd-sway { transform-origin: 0 0; animation: gdSway 5s ease-in-out infinite alternate; }
+  .gd-hang { animation: dsHang 4.6s ease-in-out infinite alternate; }
+  .gd-rise { stroke-dasharray: 7 200; animation: gdRise 7.2s ease-in infinite both; }
+  .gd-glow { transform-box: fill-box !important; transform-origin: center; animation: gdGlow 2.6s ease-in-out infinite alternate; }
+  .gd-fly { animation: gdFly 24s ease-in-out 2s infinite both; }
+}
+@media (prefers-reduced-motion: reduce) { .gd-rise { display: none; } .gd-fly { transform: translate(690px, 470px) rotate(14deg); } }
+.at-scene :is(.gd-grow, .gd-sway, .gd-hang) { transform-box: initial; }
+@keyframes gdGrow { from { transform: translateY(40px) scale(0.5, 0); } }
+@keyframes gdSway { from { transform: skewX(-1.6deg); } to { transform: skewX(1.9deg); } }
+@keyframes gdRise { 0% { stroke-dashoffset: -100; opacity: 0; } 8% { opacity: 1; } 42% { opacity: 1; } 50%, 100% { stroke-dashoffset: 7; opacity: 0; } }
+@keyframes gdGlow { from { transform: scale(0.88); opacity: 0.7; } }
+@keyframes gdFly {
+  0%, 100% { transform: translate(1150px, 330px) rotate(16deg); }
+  18% { transform: translate(1150px, 330px) rotate(16deg); }
+  30% { transform: translate(930px, 420px) rotate(-24deg); }
+  42%, 54% { transform: translate(652px, 478px) rotate(-12deg); }
+  66% { transform: translate(560px, 300px) rotate(-30deg); }
+  78%, 88% { transform: translate(470px, 318px) rotate(10deg); }
+}
+
+/* Classes: oil made from top to bottom (atoms/OilScene.tsx) */
+.at-workbench {
+  --line: #e6e7cd; --paper: #fbf5e2; --leaf: #5f9a63; --oil: #efb548; --bloom: #d9744a; --stone: #4b7357; --wood: #8a6b43; --brass: #c89a45; --clay: #b3603b; --glass: #3d6a4c; --deep: #0f2c1b; --basket: #6f6a3e; --ink: #fdf6e6;
+  color: var(--ink); background: #173c28;
+}
+.ol-scene { display: block; width: calc(100% + 48px); margin: 8px -24px 0; overflow: visible; }
+.ol-words { fill: #f3dfae; stroke: none; font-family: var(--font-heading); font-style: italic; font-size: 34px; }
+@media (min-width: 640px) { .ol-scene { width: 620px; margin: 8px auto 0; } }
+@media (min-width: 1024px) {
+  .at-workbench { height: max(620px, min(calc(100svh - 112px), 860px)); }
+  /* From the end of the words to the edge of the screen, and no taller than the section */
+  .ol-scene { --from: calc(max(40px, 50vw - 600px) + 466px); position: absolute; bottom: 0; left: var(--from); margin: 0; width: min(calc(100vw - var(--from) - 22px), max(620px, min(calc(100svh - 112px), 860px))); }
+  .ol-words { font-size: 27px; }
+}
+@media (min-width: 1280px) { .ol-scene { --from: calc(max(40px, 50vw - 600px) + 562px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .ol-scene :is(.ol-grind) { transform-origin: 172px 286px; animation: olGrind 2.4s ease-in-out infinite; }
+  .ol-fall { transform-origin: 0 0; animation: olFall 5s ease-in infinite both; }
+  .ol-run { stroke-dasharray: 9 5 3 8; animation: olRun 2.6s linear infinite; }
+  .ol-steam { animation: olSteam 3.4s ease-in-out infinite; }
+  .ol-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: artFlame 0.9s ease-in-out infinite; }
+  .ol-simmer { animation: olSimmer 1.2s ease-in-out infinite alternate; }
+  .ol-stir { transform-origin: 650px 310px; animation: olStir 4s ease-in-out infinite; }
+  .ol-drip { transform-box: fill-box; transform-origin: center; animation: olDrip 0.9s cubic-bezier(0.6, 0, 0.9, 0.6) infinite; }
+  .ol-fill { animation: olFill 9s linear infinite both; }
+  .ol-rail { animation: olRail 9s cubic-bezier(0.5, 0, 0.3, 1) infinite both; }
+  .ol-rec { animation: olRec 1.4s steps(2, jump-none) infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .ol-fall { display: none; } .ol-fill { transform: translateY(24px); } }
+@keyframes olGrind { 0%, 100% { transform: rotate(-7deg); } 30% { transform: rotate(5deg) translateY(5px); } 60% { transform: rotate(9deg); } 80% { transform: rotate(-2deg) translateY(5px); } }
+@keyframes olFall { 0% { transform: translateY(-16px); opacity: 0; } 8% { opacity: 1; } 34% { transform: translate(-9px, 22px) rotate(70deg); } 60% { transform: translate(5px, 62px) rotate(190deg); opacity: 1; } 66%, 100% { transform: translate(3px, 72px) rotate(220deg); opacity: 0; } }
+@keyframes olRun { to { stroke-dashoffset: -50; } }
+@keyframes olSteam { 0% { transform: translateY(14px); opacity: 0; } 45% { opacity: 0.8; } 100% { transform: translateY(-22px); opacity: 0; } }
+@keyframes olSimmer { from { transform: translate(-4px, 1px); } to { transform: translate(5px, -1px); } }
+@keyframes olStir { 0%, 100% { transform: rotate(-4deg) translateX(8px); } 50% { transform: rotate(9deg) translateX(-34px); } }
+@keyframes olDrip { 0% { transform: translateY(-6px) scale(0.4); opacity: 0; } 25% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(40px); opacity: 0; } }
+@keyframes olFill { 0% { transform: translateY(62px); } 78%, 100% { transform: none; } }
+@keyframes olRail { 0%, 82% { transform: none; } 98%, 100% { transform: translateX(90px); } }
+@keyframes olRec { from { opacity: 1; } to { opacity: 0.15; } }
+
+/* Shop: a wall of shelves behind a hanging board (atoms/ShelfScene.tsx) */
+.at-shop {
+  --line: #1e4a2b; --paper: #fffdf6; --leaf: #8fbf8a; --gold: #e9b65f; --amber: #b9723a; --clay: #d9743f; --rose: #efb3a0; --dark: #1e5f2e; --glass: #f2f3e0; --oil: #e8ab3f; --wood: #c99f67; --ladder: #e3c290; --cloth: #fffdf6; --awning: #2e7a3a; --floor: #b98c55;
+  background: #f5ddab; padding: 108px 16px 84vw;
+}
+.sh-scene { height: 104vw; }
+.sh-awning { position: absolute; top: 0; left: 0; width: 100%; height: 78px; }
+.sh-board { position: relative; max-width: 40rem; margin: 0 auto; padding: 22px 22px 30px; text-align: center; background: #fffdf6; border: 2px solid #1e4a2b; box-shadow: 0 0 0 7px #fffdf6, 0 0 0 9px #1e4a2b, 0 24px 34px -16px rgb(70 44 10 / 0.5); }
+.sh-board::before, .sh-board::after { content: ''; position: absolute; bottom: 100%; width: 8px; height: 300px; margin-bottom: 8px; background: radial-gradient(circle at 50% 50%, transparent 2px, #1e4a2b 2.2px 4px, transparent 4.2px) 0 0 / 8px 9px; }
+.sh-board::before { left: 14%; } .sh-board::after { right: 14%; }
+@media (min-width: 640px) { .at-shop { padding: 120px 24px 48vw; } .sh-scene { height: 62vw; } .sh-awning { height: 96px; } .sh-board { padding: 30px 48px 40px; } }
+@media (min-width: 1024px) {
+  .at-shop { height: max(640px, min(calc(100svh - 112px), 900px)); padding: clamp(104px, 15.5svh, 150px) 24px 0; }
+  .sh-scene { height: 100%; }
+}
+.sh-ladder { transform: translateX(1070px); }
+@media (prefers-reduced-motion: no-preference) {
+  .sh-slosh { animation: shSlosh 4s ease-in-out infinite alternate; }
+  .at-scene .sh-sway { transform-box: initial; transform-origin: 0 -40px; animation: dsUp 5s ease-in-out infinite alternate; }
+  .at-scene .sh-beam { transform-box: initial; transform-origin: 0 -132px; animation: shTip 5s ease-in-out infinite alternate; }
+  .at-scene .sh-pan { transform-box: initial; transform-origin: 0 0; animation: shTip 5s ease-in-out infinite alternate reverse; }
+  .sh-flap { transform-box: initial; transform-origin: 0 0; animation: shFlap 2.6s ease-in-out infinite alternate; }
+  .sh-ladder { animation: shLadder 26s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
+}
+@keyframes shSlosh { from { transform: rotate(-1.6deg) translateY(1px); } to { transform: rotate(1.8deg); } }
+@keyframes shTip { from { transform: rotate(-6deg); } to { transform: rotate(5deg); } }
+@keyframes shFlap { from { transform: scaleY(0.9) skewX(-2deg); } to { transform: scaleY(1.04) skewX(3deg); } }
+@keyframes shLadder { 0%, 22% { transform: translateX(1070px); } 36%, 62% { transform: translateX(1330px); } 80%, 100% { transform: translateX(1070px); } }
+
 /* ── Treatment menu ────────────────────────────────────────────────────────── */
 /* Where a link into the menu comes to rest: clear of the header, and of the strip of services on phones */
 .at-menu-stop { scroll-margin-top: 148px; }

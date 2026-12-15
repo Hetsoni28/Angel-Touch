@@ -1,4 +1,7 @@
 import { FadeIn } from '@/components/atoms/FadeIn'
+import { GardenScene } from '@/components/atoms/GardenScene'
+import { Stage } from '@/components/atoms/Stage'
+import { DynamicBreadcrumbs } from '@/components/molecules/DynamicBreadcrumbs'
 import { BottleArt, HerbalArt, MortarArt } from '@/components/atoms/SalonArt'
 import Image from 'next/image'
 import type { Metadata } from 'next'
@@ -48,36 +51,26 @@ export default function AboutPage() {
     <article className="min-h-screen bg-[#faf8f2]">
       <JsonLd data={[personSchema, breadcrumbJsonLd([{ name: 'About', path: '/about' }])]} />
       
-      {/* Editorial Hero with Cinematic Background */}
-      <header className="relative w-full h-[55vh] sm:h-[65vh] md:h-[70vh] min-h-[420px] sm:min-h-[500px] md:min-h-[600px] flex items-center justify-center overflow-hidden">
-        <Image
-          src="/images/ayurvedic_editorial_bg.jpg"
-          alt="Ayurvedic herbs and botanicals used in Angel Touch skincare and treatments"
-          fill
-          sizes="100vw"
-          className="object-cover object-center absolute inset-0 z-0"
-          loading="eager"
-          fetchPriority="high"
-        />
-        <div className="absolute inset-0 bg-[#faf8f2]/80 backdrop-blur-sm z-10" />
-        
-        <div className="relative z-20 max-w-4xl mx-auto px-6 text-center mt-12 sm:mt-20">
-          <FadeIn>
-            <h1 className="text-[11px] font-semibold tracking-[0.25em] uppercase text-[#1e5f2e] mb-4 sm:mb-8 block">
-              Our Story: Heena Thaker &amp; Angel Touch
-            </h1>
-            <p
-              className="text-[2.2rem] xs:text-[2.6rem] sm:text-[3.5rem] md:text-[4.5rem] font-medium text-[#1e2228] leading-[1.08] mb-6 sm:mb-8"
-              style={{ fontFamily: 'var(--font-heading)', letterSpacing: '-0.02em' }}
-            >
-              Rooted in ancient <span className="accent-italic">wisdom</span>,<br />crafted for modern wellness.
-            </p>
-            <p className="text-[16px] md:text-[18px] text-[#5c5a58] leading-[1.8] max-w-2xl mx-auto">
-              Angel Touch is a sanctuary of authentic Ayurvedic healing, dedicated to reviving the pure, unadulterated practices of natural wellness. We believe that true beauty and health begin with a profound connection to nature.
-            </p>
-          </FadeIn>
+      <Stage className="at-drawn at-garden">
+        <GardenScene />
+        <div className="relative max-w-7xl mx-auto px-6 md:px-10 pt-8 sm:pt-10 text-center">
+          <div className="flex justify-center -mb-4 sm:-mb-8">
+            <DynamicBreadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'About' }]} />
+          </div>
+          <p
+            className="text-[2.5rem] sm:text-[3.4rem] xl:text-[4rem] font-medium text-[#1e2228] leading-[1.04]"
+            style={{ fontFamily: 'var(--font-heading)', letterSpacing: '-0.025em' }}
+          >
+            Rooted in ancient <span className="accent-italic">wisdom</span>
+          </p>
+          <h1 className="mt-4 text-[16px] md:text-[17px] font-semibold text-[#1e2228] leading-[1.5]" style={{ fontFamily: 'var(--font-sans)' }}>
+            Our Story: Heena Thaker &amp; Angel Touch
+          </h1>
+          <p className="mt-2 text-[16px] text-[#3d4440] leading-[1.65] max-w-[30rem] mx-auto">
+            True beauty and health begin with a connection to nature.
+          </p>
         </div>
-      </header>
+      </Stage>
 
       {/* The Founder Section (Pro Editorial Layout) */}
       <section className="max-w-7xl mx-auto px-6 md:px-10 py-24 md:py-40 overflow-x-clip">

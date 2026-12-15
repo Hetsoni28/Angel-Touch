@@ -6,8 +6,8 @@ import { ProductGrid, type ShopProduct } from '@/components/organisms/ProductGri
 import { FeaturedProduct } from '@/components/organisms/FeaturedProduct'
 import { BrandPhilosophy } from '@/components/organisms/BrandPhilosophy'
 import { ShopCTA } from '@/components/organisms/ShopCTA'
-import { ComingSoonBanner } from '@/components/organisms/ComingSoonBanner'
 import { generateWhatsAppLink } from '@/utils/whatsapp'
+import Link from 'next/link'
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
 import { JsonLd } from '@/components/atoms/JsonLd'
@@ -31,25 +31,31 @@ export default async function ShopPage() {
     cachedFetch<CategoryProps[]>(ALL_CATEGORIES_QUERY).catch(() => [])
   ])
 
-  // Until the first product is published in Sanity, the shop is a full-page "opening soon" banner.
+  // Until the first product is published in Sanity, the shop is its front with an "almost ready" sign.
   // It switches to the catalogue automatically once products exist.
   if (!products || products.length === 0) {
     return (
       <>
       <JsonLd data={breadcrumbJsonLd([{ name: 'Shop', path: '/shop' }])} />
-      <ComingSoonBanner
+      <ShopHero
         title="The shop is almost ready."
-        description="Heena Thaker's handmade oils, elixirs and herbal clays are being readied for online browsing. Until the shop opens, tell us what you need on WhatsApp and we'll arrange it for you."
-        imageSrc="/images/featured_lifestyle.jpg"
-        imageAlt="Handmade Ayurvedic oils and balms with saffron, turmeric and fresh leaves"
-        primary={{
-          label: 'Order on WhatsApp',
-          href: generateWhatsAppLink({ type: 'GENERAL', message: 'I would like to order an Angel Touch product.' }),
-          ariaLabel: 'Order a product on WhatsApp (opens in a new window)',
-        }}
-        secondary={{ label: 'Explore treatments', href: '/treatments' }}
-        note="Every product is made in small batches. Ask us about ingredients, sizes and availability before you order."
-      />
+        h1="Handcrafted Ayurvedic Skincare & Hair Care"
+        text="Until it opens, tell us what you need on WhatsApp and we will arrange it for you."
+      >
+        <a
+          href={generateWhatsAppLink({ type: 'GENERAL', message: 'I would like to order an Angel Touch product.' })}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Order a product on WhatsApp (opens in a new tab)"
+          className="at-btn at-hero-book"
+        >
+          Order on WhatsApp
+        </a>
+        <Link href="/treatments" className="at-btn-ghost">See treatments</Link>
+      </ShopHero>
+      <p className="max-w-2xl mx-auto px-6 py-12 md:py-16 text-center text-[17px] text-[#4a4846] leading-[1.7]">
+        Every product is made in small batches. Ask us about ingredients, sizes and availability before you order.
+      </p>
       </>
     )
   }
@@ -74,7 +80,11 @@ export default async function ShopPage() {
           },
         ]}
       />
-      <ShopHero />
+      <ShopHero
+        title="Shop the collection."
+        h1="Handcrafted Ayurvedic Skincare & Hair Care"
+        text="Beauty and Ayurvedic products made for your daily care."
+      />
       <CategoryNavigation categories={categories} />
       
       <div className="max-w-7xl mx-auto px-6 md:px-10 pt-16 pb-12">
