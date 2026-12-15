@@ -1,49 +1,24 @@
-import { FadeIn } from '@/components/atoms/FadeIn'
-import { CurtainArt, DiplomaArt, DiyaArt, LepArt } from '@/components/atoms/SalonArt'
+import { CurtainArt, DiplomaArt, DiyaArt, LepArt, type Art } from '@/components/atoms/SalonArt'
+import type { AcademyDrawing, AcademyPoint } from '@/lib/academyText'
 
-const hallmarks = [
-  {
-    art: LepArt,
-    title: '100% Hands-On',
-    description: 'Real client case studies, live chemical peel applications, and genuine machinery handling.',
-  },
-  {
-    art: DiyaArt,
-    title: 'Private Room Mentorship',
-    description: 'Learn in quiet individual rooms with personalized 1-on-1 guidance from Heena Thaker.',
-  },
-  {
-    art: DiplomaArt,
-    title: 'Certified Diploma',
-    description: 'Official Angel Touch certification recognized for professional salon and clinic practice.',
-  },
-  {
-    art: CurtainArt,
-    title: 'Women-Only Sanctuary',
-    description: 'An exclusive, safe, and comfortable learning environment for female students and practitioners.',
-  },
-]
+const DRAWINGS: Record<AcademyDrawing, Art> = { bowl: LepArt, lamp: DiyaArt, diploma: DiplomaArt, curtain: CurtainArt }
 
-export function AcademyHallmarks() {
+/** What every course has in common. Sits inside the treatment room section. */
+export function AcademyHallmarks({ points }: { points: AcademyPoint[] }) {
   return (
-    <section className="bg-white py-16 md:py-20 border-b border-[#dde7dd]/70">
-      <div className="max-w-7xl mx-auto px-6 md:px-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {hallmarks.map((h, i) => (
-            <FadeIn key={h.title} delay={0.08 * (i + 1)}>
-              <div className="at-tile flex flex-col">
-                <h.art className="w-[84px] mb-4" />
-                <h3 className="text-[1.2rem] font-medium text-[#1e2228] mb-2 leading-snug" style={{ fontFamily: 'var(--font-heading)' }}>
-                  {h.title}
-                </h3>
-                <p className="text-[13px] text-[#5c5a58] leading-relaxed">
-                  {h.description}
-                </p>
-              </div>
-            </FadeIn>
-          ))}
-        </div>
-      </div>
-    </section>
+    <ul className="grid sm:grid-cols-2 gap-x-10 gap-y-9">
+      {points.map((p) => {
+        const Drawing = DRAWINGS[p.drawing] ?? LepArt
+        return (
+          <li key={p.title} className="at-tile flex gap-5">
+            <Drawing className="w-[64px] shrink-0 self-start" />
+            <div>
+              <h3 className="text-[1.2rem] text-[#1e2228] leading-snug">{p.title}</h3>
+              {p.text && <p className="mt-1.5 text-[15px] text-[#5c5a58] leading-[1.6]">{p.text}</p>}
+            </div>
+          </li>
+        )
+      })}
+    </ul>
   )
 }

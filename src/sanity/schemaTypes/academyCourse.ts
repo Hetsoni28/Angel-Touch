@@ -1,5 +1,5 @@
-import { defineType, defineField } from 'sanity'
-import { slugOptions } from './fields'
+import { defineArrayMember, defineType, defineField } from 'sanity'
+import { altField, slugOptions } from './fields'
 
 export const academyCourse = defineType({
   name: 'academyCourse',
@@ -85,6 +85,29 @@ export const academyCourse = defineType({
       description: 'Short summary of what students will learn in this module.',
     }),
     defineField({
+      name: 'photo',
+      title: 'Course photo',
+      type: 'image',
+      options: { hotspot: true },
+      description: 'The main photo of this course on the Academy page. If empty, a drawing is shown.',
+      fields: [altField],
+    }),
+    defineField({
+      name: 'gallery',
+      title: 'More photos from this course (Optional)',
+      type: 'array',
+      options: { layout: 'grid' },
+      description: 'Shown when a visitor opens the course. Drag to change the order.',
+      of: [
+        defineArrayMember({
+          type: 'image',
+          options: { hotspot: true },
+          fields: [altField, defineField({ name: 'caption', title: 'Caption (Optional)', type: 'string', validation: (Rule) => Rule.max(90) })],
+        }),
+      ],
+      validation: (Rule) => Rule.max(12).warning('Up to 12 photos per course is enough.'),
+    }),
+    defineField({
       name: 'syllabus',
       title: 'Syllabus & Training Topics',
       type: 'array',
@@ -134,13 +157,15 @@ export const academyCourse = defineType({
       name: 'name',
       group: 'group',
       duration: 'duration',
+      media: 'photo',
     },
-    prepare({ num, name, group, duration }) {
+    prepare({ num, name, group, duration, media }) {
       const groupLabel = group === 'group-b' ? 'Part B' : group === 'group-c' ? 'Part C' : group === 'group-d' ? 'Part D' : ''
       const parts = [groupLabel, duration].filter(Boolean).join(' • ')
       return {
         title: num ? `Course ${num}: ${name || 'Untitled Course'}` : name || 'Untitled Course',
         subtitle: parts || 'Academy Course',
+        media,
       }
     },
   },

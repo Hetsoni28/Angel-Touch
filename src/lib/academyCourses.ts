@@ -5,6 +5,8 @@
  * code can both import it.
  */
 
+import { photoFromSanity, photosFromSanity, type Photo, type SanityPhoto } from './photo'
+
 export interface SubModule {
   title: string
   topics: string[]
@@ -22,6 +24,8 @@ export interface AcademyCourse {
   description: string
   syllabus: string[]
   subModules?: SubModule[]
+  photo?: Photo
+  gallery: Photo[]
 }
 
 /** Sanity `group` value → the group code and the exact group name shown on the site. */
@@ -44,12 +48,16 @@ export type SanityAcademyCourse = {
   description?: string | null
   syllabus?: string[] | null
   subModules?: { title?: string | null; topics?: string[] | null }[] | null
+  photo?: SanityPhoto | null
+  gallery?: (SanityPhoto | null)[] | null
 }
 
 /** Convert a Sanity course into the shape the catalogue renders (same fields as the list below). */
 export function courseFromSanity(d: SanityAcademyCourse): AcademyCourse | null {
   if (!d.name || !d.num) return null
   const group = ACADEMY_GROUPS[d.group || ''] ?? ACADEMY_GROUPS['group-b']
+  const alt = `${d.name} course at Angel Touch Academy, Ahmedabad`
+  const photo = photoFromSanity(d.photo, alt)
   return {
     _id: d._id,
     num: String(d.num).trim(),
@@ -61,6 +69,8 @@ export function courseFromSanity(d: SanityAcademyCourse): AcademyCourse | null {
     ...(d.duration ? { duration: d.duration } : {}),
     description: d.description || '',
     syllabus: (d.syllabus ?? []).filter(Boolean),
+    ...(photo ? { photo } : {}),
+    gallery: photosFromSanity(d.gallery, alt),
     ...(d.subModules?.length
       ? { subModules: d.subModules.filter((m) => m.title).map((m) => ({ title: m.title as string, topics: (m.topics ?? []).filter(Boolean) })) }
       : {}),

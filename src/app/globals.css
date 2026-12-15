@@ -188,6 +188,32 @@ p, li, blockquote { text-wrap: pretty; }
 .at-btn-ghost:hover .arrow,
 .at-link:hover .arrow { transform: translateX(3px); }
 
+/* ── Academy ───────────────────────────────────────────────────────────────── */
+/* One course in full: a panel at the side, from the bottom on phones */
+.at-sheet { position: fixed; inset: 0 0 0 auto; width: min(640px, 100vw); height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--neutral-ivory); color: var(--text-heading); overflow: hidden; }
+.at-sheet::backdrop { background: rgb(22 26 31 / 0.55); animation: photoIn 0.3s ease-out; }
+.at-sheet[open] { animation: sheetIn 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes sheetIn { from { transform: translateX(64px); opacity: 0; } }
+@media (max-width: 639px) {
+  .at-sheet { inset: auto 0 0; width: 100vw; height: calc(100dvh - 44px); }
+  @keyframes sheetIn { from { transform: translateY(80px); opacity: 0; } }
+}
+@keyframes photoIn { from { opacity: 0; } }
+.at-photo-in { animation: photoIn 0.45s ease-out; }
+
+/* Photo rows: equal heights, every photo at its own shape (--shape = width / height) */
+.at-photo-rows { --row: 320px; display: flex; flex-wrap: wrap; gap: 28px 14px; }
+.at-photo-rows::after { content: ''; flex: 1000 1 0; }
+.at-photo-rows li { flex: var(--shape) 1 calc(var(--shape) * var(--row)); max-width: 100%; }
+.at-photo-rows button { aspect-ratio: var(--shape); }
+.at-photo-rows-small { --row: 150px; gap: 16px 10px; }
+@media (max-width: 639px) {
+  .at-photo-rows { --row: 150px; gap: 20px 10px; }
+  .at-photo-rows-small { --row: 120px; }
+}
+.at-photo-view { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgb(22 26 31 / 0.97); }
+.at-photo-view[open] { animation: photoIn 0.2s ease-out; }
+
 /* ── Cards ─────────────────────────────────────────────────────────────────── */
 /* Quiet hover: the border warms and the photo eases in; nothing jumps. */
 .at-card {

@@ -1,7 +1,9 @@
 import { cacheLife } from 'next/cache'
 import { client } from '@/sanity/lib/client'
-import { ALL_ACADEMY_COURSES_QUERY } from '@/sanity/lib/queries'
+import { ACADEMY_PAGE_QUERY, ALL_ACADEMY_COURSES_QUERY } from '@/sanity/lib/queries'
 import { courseFromSanity, type AcademyCourse, type SanityAcademyCourse } from './academyCourses'
+import { academyTextFrom, type AcademyText } from './academyText'
+import { photoFromSanity, photosFromSanity, type Photo, type SanityPhoto } from './photo'
 
 /**
  * Academy courses for the site, edited in Sanity Studio (Academy Course).
@@ -26,5 +28,36 @@ export async function getAcademyCourses(): Promise<AcademyCourse[]> {
   } catch (err) {
     console.error('[Academy] Could not load courses from Sanity:', err)
     return []
+  }
+}
+
+export interface AcademyPageContent {
+  text: AcademyText
+  hero: Photo | null
+  rooms: Photo | null
+  gallery: Photo[]
+}
+
+/** Words and photos of the Academy page (Sanity → Academy Page). No photos until some are added. */
+export async function getAcademyPage(): Promise<AcademyPageContent> {
+  'use cache'
+  cacheLife('minutes')
+
+  const alt = 'Hands-on training at Angel Touch Academy, Satellite, Ahmedabad'
+  try {
+    const doc = await client.fetch<(Parameters<typeof academyTextFrom>[0] & {
+      heroPhoto?: SanityPhoto | null
+      roomsPhoto?: SanityPhoto | null
+      gallery?: (SanityPhoto | null)[] | null
+    }) | null>(ACADEMY_PAGE_QUERY, {}, { next: { revalidate: 60 } })
+    return {
+      text: academyTextFrom(doc),
+      hero: photoFromSanity(doc?.heroPhoto, alt),
+      rooms: photoFromSanity(doc?.roomsPhoto, alt),
+      gallery: photosFromSanity(doc?.gallery, alt),
+    }
+  } catch (err) {
+    console.error('[Academy] Could not load the page from Sanity:', err)
+    return { text: academyTextFrom(null), hero: null, rooms: null, gallery: [] }
   }
 }

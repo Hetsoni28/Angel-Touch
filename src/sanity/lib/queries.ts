@@ -83,6 +83,28 @@ export const MASTERCLASS_BY_SLUG_QUERY = groq`
 // NOTE: recording links are not in Sanity. They are in Supabase and only read
 // server-side after an access check (src/lib/recordings.ts).
 
+/** A photo with what the page needs to place it: size, focus point and a tiny blurred preview. */
+const PHOTO = `
+  "url": asset->url,
+  alt,
+  caption,
+  "width": asset->metadata.dimensions.width,
+  "height": asset->metadata.dimensions.height,
+  "blur": asset->metadata.lqip,
+  "x": hotspot.x,
+  "y": hotspot.y
+`
+
+export const ACADEMY_PAGE_QUERY = groq`
+  *[_type == "academyPage"] | order(_updatedAt desc)[0] {
+    heading, h1, intro, coursesHeading, coursesIntro, roomsHeading, roomsText, roomsNote, galleryHeading,
+    points[] { drawing, title, text },
+    heroPhoto { ${PHOTO} },
+    roomsPhoto { ${PHOTO} },
+    gallery[] { ${PHOTO} }
+  }
+`
+
 export const ALL_ACADEMY_COURSES_QUERY = groq`
   *[_type == "academyCourse" && defined(name) && defined(num)] {
     _id,
@@ -96,6 +118,8 @@ export const ALL_ACADEMY_COURSES_QUERY = groq`
     description,
     syllabus,
     subModules[]{ title, topics },
+    photo { ${PHOTO} },
+    gallery[] { ${PHOTO} },
     price,
     featured
   }

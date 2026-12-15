@@ -1,12 +1,13 @@
 import { AcademyHero } from '@/components/organisms/AcademyHero'
-import { AcademyHallmarks } from '@/components/organisms/AcademyHallmarks'
 import { AcademyCatalogue } from '@/components/organisms/AcademyCatalogue'
 import { AcademyWorkshopBanner } from '@/components/organisms/AcademyWorkshopBanner'
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
 import { JsonLd } from '@/components/atoms/JsonLd'
 import { breadcrumbJsonLd, absoluteUrl, ORGANIZATION_REF } from '@/lib/seo'
-import { getAcademyCourses } from '@/lib/academyData'
+import { getAcademyCourses, getAcademyPage } from '@/lib/academyData'
+import { AccentTitle } from '@/components/atoms/AccentTitle'
+import { PhotoGallery } from '@/components/molecules/PhotoGallery'
 import { CompletedClasses } from '@/components/organisms/CompletedClasses'
 import { getClasses } from '@/lib/classData'
 
@@ -36,8 +37,8 @@ export const metadata: Metadata = pageMetadata({
 export const instant = false
 
 export default async function AcademyPage() {
-  // Edited in Sanity Studio → Academy Course (falls back to the built-in list)
-  const [courses, { completed }] = await Promise.all([getAcademyCourses(), getClasses()])
+  // Edited in Sanity Studio: Academy Course, Academy Page, Masterclass
+  const [courses, page, { completed }] = await Promise.all([getAcademyCourses(), getAcademyPage(), getClasses()])
   // Finished classes that were given an academy category in Sanity
   const finished = completed.filter((c) => c.category)
 
@@ -56,6 +57,7 @@ export default async function AcademyPage() {
           '@type': 'Course',
           name: c.name,
           description: c.description,
+          ...(c.photo ? { image: c.photo.url } : {}),
           provider: ORGANIZATION_REF,
           url: absoluteUrl('/academy'),
         },
@@ -66,9 +68,17 @@ export default async function AcademyPage() {
     // <div>, not <main>: the root layout already renders the page's <main>.
     <div className="bg-[#faf8f2] min-h-screen">
       <JsonLd data={[breadcrumbJsonLd([{ name: 'Academy', path: '/academy' }]), coursesSchema]} />
-      <AcademyHero />
-      <AcademyHallmarks />
-      <AcademyCatalogue initialCourses={courses} />
+      <AcademyHero text={page.text} photo={page.hero} courseCount={courses.length} />
+      <AcademyCatalogue courses={courses} heading={page.text.coursesHeading} intro={page.text.coursesIntro} />
+      <AcademyWorkshopBanner text={page.text} photo={page.rooms} />
+      {page.gallery.length > 0 && (
+        <section id="inside" className="scroll-mt-28 max-w-7xl mx-auto px-6 md:px-10 pt-20 md:pt-28 pb-20 md:pb-28">
+          <h2 className="text-[2.2rem] md:text-[3.1rem] text-[#1e2228] leading-[1.08] mb-10 md:mb-14" style={{ letterSpacing: '-0.015em' }}>
+            <AccentTitle text={page.text.galleryHeading} />
+          </h2>
+          <PhotoGallery photos={page.gallery} label="Photos from Angel Touch Academy" />
+        </section>
+      )}
       {finished.length > 0 && (
         <section id="completed" className="scroll-mt-28 max-w-7xl mx-auto px-6 md:px-10 py-20 md:py-28">
           <h2
@@ -83,7 +93,6 @@ export default async function AcademyPage() {
           <CompletedClasses classes={finished} />
         </section>
       )}
-      <AcademyWorkshopBanner />
     </div>
   )
 }
