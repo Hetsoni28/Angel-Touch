@@ -10,6 +10,7 @@ export function MembershipHero({ placeholder = false }: { placeholder?: boolean 
           src="/images/membership-hero-bg.png"
           alt="Ayurvedic herbs, oils and botanicals on a formulation table"
           fill
+          sizes="100vw"
           className="object-cover object-center"
           loading="eager"
           fetchPriority="high"

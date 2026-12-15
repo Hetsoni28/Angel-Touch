@@ -124,3 +124,42 @@ export const ALL_ACADEMY_COURSES_QUERY = groq`
     featured
   }
 `
+
+export const SERVICE_PAGES_QUERY = groq`
+  *[_type == "servicePage" && defined(slug.current) && defined(name)] | order(order asc) {
+    name,
+    "slug": slug.current,
+    title,
+    description,
+    h1,
+    headline,
+    summary,
+    intro,
+    categories,
+    menuNote,
+    image { ${PHOTO} },
+    gallery[] { ${PHOTO} },
+    reviews,
+    "related": related[]->slug.current,
+    serviceType
+  }
+`
+
+export const SERVICES_PAGE_QUERY = groq`
+  *[_type == "servicesPage"] | order(_updatedAt desc)[0] {
+    heroPhoto { ${PHOTO} },
+    gallery[] { ${PHOTO} }
+  }
+`
+
+export const TREATMENT_MENU_QUERY = groq`
+  *[_type == "treatment" && defined(name)] | order(name asc) {
+    "id": _id,
+    name,
+    category,
+    duration,
+    description,
+    keywords,
+    photo { ${PHOTO} }
+  }
+`

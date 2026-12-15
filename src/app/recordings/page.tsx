@@ -83,6 +83,7 @@ export default async function RecordingsPage() {
             src="/images/recordings-hero-bg.png"
             alt="Study desk with Ayurvedic herbs and notes for Angel Touch recorded masterclasses"
             fill
+            sizes="100vw"
             className="object-cover object-center"
             loading="eager"
             fetchPriority="high"

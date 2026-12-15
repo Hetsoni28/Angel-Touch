@@ -115,6 +115,7 @@ export default async function CheckoutPage({ params }: Props) {
                 src={masterclass.imageUrl} 
                 alt={masterclass.title}
                 fill
+                sizes="(max-width: 767px) 100vw, 260px"
                 className="object-cover object-center"
               />
             </div>

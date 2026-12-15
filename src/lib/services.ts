@@ -1,3 +1,7 @@
+import { CATEGORY_MAP, categoryName } from './treatmentCategories'
+import type { Photo } from './photo'
+import type { TreatmentItem } from './treatmentData'
+
 /**
  * Dedicated service pages (/services/[slug]): one page per core service, the
  * #1 local-ranking factor for a salon. The pages are edited in Sanity Studio →
@@ -18,7 +22,7 @@ export type ServicePage = {
   h1: string
   /** Large display line under the H1; the last word is set in the accent italic */
   headline: string
-  /** One-line summary for cards on /services and in menus */
+  /** One-line summary, for llms.txt */
   summary: string
   /** 2–3 short paragraphs: what the service is, and how Angel Touch does it */
   intro: string[]
@@ -27,7 +31,9 @@ export type ServicePage = {
   /** Optional note shown under the menu (e.g. services booked on enquiry) */
   menuNote?: string
   /** Optional photo (must show no third-party brand labels) */
-  image?: { src: string; alt: string }
+  photo: Photo | null
+  /** More photos, shown on the service's own page */
+  gallery: Photo[]
   /** Reviewer names from GUEST_REVIEWS to quote on this page */
   reviews: string[]
   /** Related service slugs */
@@ -41,9 +47,34 @@ export function findServicePage(pages: ServicePage[], slug: string): ServicePage
   return pages.find((s) => s.slug === slug)
 }
 
-/** For each treatment category, the service page that covers it (first match wins). */
-export function serviceLinksByCategory(pages: ServicePage[]): Record<string, { slug: string; name: string }> {
-  const links: Record<string, { slug: string; name: string }> = {}
-  for (const p of pages) for (const c of p.categories) links[c] ??= { slug: p.slug, name: p.name }
-  return links
+export type MenuGroup = { key: string; name: string; treatments: TreatmentItem[] }
+
+/** One service on the menu: its categories with their treatments, and those we only talk about on request. */
+export type MenuChapter = { id: string; name: string; slug?: string; groups: MenuGroup[]; onRequest: { key: string; name: string }[] }
+
+/** The treatments of these categories, in menu order (the numbers in Sanity), empty ones apart. */
+export function menuGroups(categories: string[], treatments: TreatmentItem[]): Pick<MenuChapter, 'groups' | 'onRequest'> {
+  const order = Object.keys(CATEGORY_MAP)
+  const all = [...new Set(categories)]
+    .sort((a, b) => order.indexOf(a) - order.indexOf(b))
+    .map((key) => ({ key, name: categoryName(key), treatments: treatments.filter((t) => t.category === key) }))
+  return {
+    groups: all.filter((g) => g.treatments.length > 0),
+    onRequest: all.filter((g) => g.treatments.length === 0).map(({ key, name }) => ({ key, name })),
+  }
+}
+
+/** The whole menu, one chapter per service page. What no service page covers comes last, so nothing is lost. */
+export function menuChapters(pages: ServicePage[], treatments: TreatmentItem[]): MenuChapter[] {
+  const taken = new Set<string>()
+  const chapters: MenuChapter[] = pages.map((p) => {
+    const mine = p.categories.filter((c) => !taken.has(c))
+    mine.forEach((c) => taken.add(c))
+    return { id: p.slug, name: p.name, slug: p.slug, ...menuGroups(mine, treatments) }
+  })
+  const rest = menuGroups(Object.keys(CATEGORY_MAP).filter((c) => !taken.has(c)), treatments)
+  const loose = treatments.filter((t) => !t.category || !CATEGORY_MAP[t.category])
+  if (loose.length) rest.groups.push({ key: 'other', name: 'Other treatments', treatments: loose })
+  chapters.push({ id: 'more', name: 'More services', ...rest })
+  return chapters.filter((c) => c.groups.length + c.onRequest.length > 0)
 }

@@ -1,5 +1,5 @@
 import { defineType, defineField, defineArrayMember } from 'sanity'
-import { slugOptions, slugValidation, altField } from './fields'
+import { slugOptions, slugValidation, altField, captionField } from './fields'
 import { CATEGORY_MAP } from '../../lib/treatmentCategories'
 
 /**
@@ -63,7 +63,7 @@ export const servicePage = defineType({
       title: 'One-line summary',
       type: 'string',
       group: 'content',
-      description: 'Shown on the Services page card and in "You may also like".',
+      description: 'Short line for Google and AI search. It is not shown on the Services page.',
       validation: (Rule) => Rule.required().max(100),
     }),
     defineField({
@@ -77,12 +77,23 @@ export const servicePage = defineType({
     }),
     defineField({
       name: 'image',
-      title: 'Photo',
+      title: 'Photo (Optional)',
       type: 'image',
       group: 'content',
       options: { hotspot: true },
       fields: [altField],
-      description: 'Optional. Must not show other brands’ product labels.',
+      description:
+        'Shown on the Services page and at the top of this service’s own page. If empty, a drawing is shown. Set the focus point on the face or hands. Must not show other brands’ product labels.',
+    }),
+    defineField({
+      name: 'gallery',
+      title: 'More photos (Optional)',
+      type: 'array',
+      group: 'content',
+      options: { layout: 'grid' },
+      of: [defineArrayMember({ type: 'image', options: { hotspot: true }, fields: [altField, captionField] })],
+      description: 'Shown together on this service’s own page, in this order: drag to change it. Ask before adding a photo where a guest can be recognised.',
+      validation: (Rule) => Rule.max(12).warning('Up to 12 photos keeps the page quick to open.'),
     }),
     defineField({
       name: 'title',

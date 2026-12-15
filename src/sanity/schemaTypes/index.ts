@@ -5,6 +5,7 @@ import { treatment } from './treatment'
 import { academyCourse } from './academyCourse'
 import { academyPage } from './academyPage'
 import { servicePage } from './servicePage'
+import { servicesPage } from './servicesPage'
 import { masterclassType } from './masterclass'
 import { membershipPlan } from './membershipPlan'
 import { siteSettings } from './siteSettings'
@@ -20,6 +21,7 @@ export const schemaTypes = [
   academyCourse,
   academyPage,
   servicePage,
+  servicesPage,
   masterclassType,
   membershipPlan,
   siteSettings,

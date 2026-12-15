@@ -6,8 +6,11 @@ import { FadeIn } from '@/components/atoms/FadeIn'
 import { JsonLd } from '@/components/atoms/JsonLd'
 import { AccentTitle } from '@/components/atoms/AccentTitle'
 import { DynamicBreadcrumbs } from '@/components/molecules/DynamicBreadcrumbs'
+import { PhotoGallery } from '@/components/molecules/PhotoGallery'
+import { ServiceTile } from '@/components/molecules/ServiceTile'
+import { TreatmentMenu } from '@/components/molecules/TreatmentMenu'
 import { pageMetadata, breadcrumbJsonLd, absoluteUrl, ENTITY_IDS } from '@/lib/seo'
-import { findServicePage } from '@/lib/services'
+import { findServicePage, menuGroups } from '@/lib/services'
 import { getServicePages } from '@/lib/serviceData'
 import { getTreatments } from '@/lib/treatmentData'
 import { GUEST_REVIEWS } from '@/lib/reviews'
@@ -31,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: s.title,
     description: s.description,
     path: `/services/${s.slug}`,
-    ...(s.image ? { image: { url: s.image.src, alt: s.image.alt } } : {}),
+    ...(s.photo ? { image: { url: s.photo.url, alt: s.photo.alt } } : {}),
   })
 }
 
@@ -41,7 +44,8 @@ export default async function ServicePage({ params }: Props) {
   const s = findServicePage(pages, slug)
   if (!s) notFound()
 
-  const treatments = (await getTreatments()).filter((t) => t.category && s.categories.includes(t.category))
+  const menu = menuGroups(s.categories, await getTreatments())
+  const treatments = menu.groups.flatMap((g) => g.treatments)
   const reviews = GUEST_REVIEWS.filter((r) => s.reviews.includes(r.name))
   const related = s.related.map((r) => findServicePage(pages, r)).filter((r): r is NonNullable<typeof r> => !!r)
   const pageUrl = absoluteUrl(`/services/${s.slug}`)
@@ -60,7 +64,7 @@ export default async function ServicePage({ params }: Props) {
     provider: { '@id': ENTITY_IDS.business },
     areaServed: { '@type': 'City', name: 'Ahmedabad' },
     audience: { '@type': 'PeopleAudience', suggestedGender: 'female' },
-    ...(s.image ? { image: absoluteUrl(s.image.src) } : {}),
+    ...(s.photo ? { image: s.photo.url } : {}),
     ...(treatments.length
       ? {
           hasOfferCatalog: {
@@ -87,7 +91,7 @@ export default async function ServicePage({ params }: Props) {
       {/* Hero: photo (when there is one) beside the H1 and intro */}
       <header className="max-w-7xl mx-auto px-6 md:px-10 pt-12 pb-14 sm:pt-16 md:pt-20 md:pb-20">
         <DynamicBreadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }, { label: s.name }]} />
-        <div className={`grid gap-10 lg:gap-16 items-center ${s.image ? 'lg:grid-cols-[1.05fr_1fr]' : ''}`}>
+        <div className={`grid gap-10 lg:gap-16 items-center ${s.photo ? 'lg:grid-cols-[1.05fr_1fr]' : ''}`}>
           <FadeIn>
             <div className="max-w-[640px]">
               <h1 className="eyebrow mb-5">{s.h1}</h1>
@@ -112,11 +116,11 @@ export default async function ServicePage({ params }: Props) {
             </div>
           </FadeIn>
 
-          {s.image && (
+          {s.photo && (
             <FadeIn direction="none" delay={0.1}>
               <div className="relative offset-frame mr-3.5 sm:mr-4">
                 <div className="relative w-full aspect-[4/3] bg-[#e9f3e9] overflow-hidden">
-                  <Image src={s.image.src} alt={s.image.alt} fill sizes="(max-width: 1024px) 100vw, 45vw" className="object-cover" loading="eager" fetchPriority="high" />
+                  <Image src={s.photo.url} alt={s.photo.alt} fill sizes="(max-width: 1024px) 100vw, 45vw" className="object-cover" style={{ objectPosition: s.photo.focus }} placeholder={s.photo.blur ? 'blur' : 'empty'} blurDataURL={s.photo.blur} loading="eager" fetchPriority="high" />
                 </div>
               </div>
             </FadeIn>
@@ -134,30 +138,11 @@ export default async function ServicePage({ params }: Props) {
                 {s.name} at <span className="accent-italic">Angel Touch</span>
               </h2>
             </div>
-            <p className="text-[13.5px] text-[#5c5a58] md:text-right max-w-xs">Prices are given on enquiry. Tap a treatment to ask on WhatsApp.</p>
+            <p className="text-[13.5px] text-[#5c5a58] md:text-right max-w-xs">Prices are given on enquiry. Tap a treatment to book it on WhatsApp.</p>
           </div>
 
-          {treatments.length > 0 ? (
-            <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {treatments.map((t) => (
-                <li key={t.name}>
-                  <a
-                    href={book(t.name)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center justify-between gap-3 min-h-[56px] px-5 py-3 bg-[#faf8f2] border border-[#dde7dd] hover:border-[#2e7a3a] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e7a3a]"
-                  >
-                    <span className="text-[15px] text-[#1e2228]">
-                      {t.name}
-                      {t.duration && <span className="block text-[12px] text-[#6b6e68] mt-0.5">{t.duration}</span>}
-                    </span>
-                    <span className="text-[12px] font-semibold tracking-[0.12em] uppercase text-[#1e5f2e] shrink-0 group-hover:translate-x-0.5 transition-transform">
-                      Ask <span aria-hidden="true">→</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+          {menu.groups.length > 0 ? (
+            <TreatmentMenu name={s.name} {...menu} itemUrl={pageUrl} />
           ) : (
             <p className="text-[15px] text-[#4a4846]">
               Ask us on WhatsApp for the current {s.name.toLowerCase()} options.
@@ -169,6 +154,13 @@ export default async function ServicePage({ params }: Props) {
           </p>
         </div>
       </section>
+
+      {/* The service's own photos, when some are added in Sanity */}
+      {s.gallery.length > 0 && (
+        <section className="max-w-7xl mx-auto px-6 md:px-10 pt-16 md:pt-20" aria-label={`Photos: ${s.name}`}>
+          <PhotoGallery photos={s.gallery} label={`Photos: ${s.name}`} />
+        </section>
+      )}
 
       {/* Real Google reviews that mention this service */}
       {reviews.length > 0 && (
@@ -245,15 +237,11 @@ export default async function ServicePage({ params }: Props) {
       {related.length > 0 && (
         <section className="border-t border-[#dde7dd] py-14 md:py-16" aria-labelledby="related-title">
           <div className="max-w-7xl mx-auto px-6 md:px-10">
-            <h2 id="related-title" className="eyebrow mb-6">You may also like</h2>
-            <ul className="grid sm:grid-cols-3 gap-4">
-              {related.map((r) => (
-                <li key={r.slug}>
-                  <Link href={`/services/${r.slug}`} className="at-card group block h-full bg-white p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e7a3a]">
-                    <span className="block text-[1.15rem] text-[#1e2228] mb-1.5" style={{ fontFamily: 'var(--font-heading)' }}>{r.name}</span>
-                    <span className="block text-[13.5px] text-[#5c5a58] leading-relaxed mb-4">{r.summary}</span>
-                    <span className="text-[12px] font-semibold tracking-[0.12em] uppercase text-[#1e5f2e]">Learn more <span className="arrow" aria-hidden="true">→</span></span>
-                  </Link>
+            <h2 id="related-title" className="text-[1.6rem] md:text-[2rem] text-[#1e2228] leading-tight mb-8">You may also like</h2>
+            <ul className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 sm:gap-x-6 gap-y-10">
+              {related.map((r, i) => (
+                <li key={r.slug} className={i === 0 && related.length % 2 === 1 ? 'max-sm:col-span-2' : ''}>
+                  <ServiceTile slug={r.slug} name={r.name} photo={r.photo} level="h3" shape={`${i === 0 && related.length % 2 === 1 ? 'aspect-[3/2]' : 'aspect-square'} sm:aspect-[4/3]`} sizes="(max-width: 639px) 50vw, (max-width: 1279px) 33vw, 400px" />
                 </li>
               ))}
             </ul>

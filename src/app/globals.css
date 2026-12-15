@@ -188,6 +188,11 @@ p, li, blockquote { text-wrap: pretty; }
 .at-btn-ghost:hover .arrow,
 .at-link:hover .arrow { transform: translateX(3px); }
 
+/* ── Treatment menu ────────────────────────────────────────────────────────── */
+/* Where a link into the menu comes to rest: clear of the header, and of the strip of services on phones */
+.at-menu-stop { scroll-margin-top: 148px; }
+@media (min-width: 1024px) { .at-menu-stop { scroll-margin-top: 116px; } }
+
 /* ── Academy ───────────────────────────────────────────────────────────────── */
 /* One course in full: a panel at the side, from the bottom on phones */
 .at-sheet { position: fixed; inset: 0 0 0 auto; width: min(640px, 100vw); height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--neutral-ivory); color: var(--text-heading); overflow: hidden; }

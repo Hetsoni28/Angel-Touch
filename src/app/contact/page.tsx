@@ -70,6 +70,7 @@ export default function ContactPage() {
               src="/images/ayurvedic_hero_editorial_1791405719098.jpg"
               alt="Angel Touch Sanctuary in Satellite Ahmedabad"
               fill
+              sizes="(max-width: 1023px) 100vw, 620px"
               className="object-cover object-center"
             />
             {/* Elegant overlay gradient */}

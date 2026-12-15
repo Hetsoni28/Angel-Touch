@@ -194,6 +194,7 @@ export default async function MasterclassDetailPage({ params }: Props) {
           src={masterclass.imageUrl || '/images/learning_hero.jpg'}
           alt={heroAlt(masterclass)}
           fill
+          sizes="100vw"
           className="object-cover object-center opacity-60 mix-blend-overlay"
           loading="eager"
           fetchPriority="high"

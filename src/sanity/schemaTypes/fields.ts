@@ -43,3 +43,12 @@ export const altField = defineField({
     'Describe what is in the image and include the topic naturally — e.g. "Kesar radiance oil in an amber glass dropper bottle with saffron strands". Max 125 characters. Leave empty only for purely decorative images.',
   validation: (Rule) => Rule.max(125).warning('Keep alt text under 125 characters.'),
 })
+
+/** Caption sub-field for photos shown in a gallery. */
+export const captionField = defineField({
+  name: 'caption',
+  title: 'Caption (Optional)',
+  type: 'string',
+  description: 'A few words shown under the photo.',
+  validation: (Rule) => Rule.max(90).warning('Short captions read best, under 90 characters.'),
+})

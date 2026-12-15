@@ -1,12 +1,11 @@
 import { TreatmentsHero } from '@/components/organisms/TreatmentsHero'
-import { TreatmentsCatalogue, type Treatment } from '@/components/organisms/TreatmentsCatalogue'
+import { TreatmentsCatalogue } from '@/components/organisms/TreatmentsCatalogue'
 import { getServicePages } from '@/lib/serviceData'
-import { serviceLinksByCategory } from '@/lib/services'
+import { menuChapters } from '@/lib/services'
+import { getTreatments } from '@/lib/treatmentData'
 import { TreatmentsAcademySection } from '@/components/organisms/TreatmentsAcademySection'
 import { WhyAngelTouch } from '@/components/organisms/WhyAngelTouch'
 import { InquiryCTA } from '@/components/organisms/InquiryCTA'
-import { cachedFetch } from '@/sanity/lib/cachedFetch'
-import { ALL_TREATMENTS_QUERY } from '@/sanity/lib/queries'
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
 import { JsonLd } from '@/components/atoms/JsonLd'
@@ -36,14 +35,14 @@ export const metadata: Metadata = pageMetadata({
 })
 
 export default async function TreatmentsPage() {
-  const treatments = (await cachedFetch<Treatment[]>(ALL_TREATMENTS_QUERY).catch(() => [])) || []
+  const [treatments, pages] = await Promise.all([getTreatments(), getServicePages()])
 
   const servicesSchema = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: 'Ayurvedic salon treatments at Angel Touch, Satellite, Ahmedabad',
     url: absoluteUrl('/treatments'),
-    itemListElement: (treatments as { name: string; description?: string; duration?: string }[])
+    itemListElement: treatments
       .slice(0, 100)
       .map((t, i) => ({
         '@type': 'ListItem',
@@ -52,6 +51,7 @@ export default async function TreatmentsPage() {
           '@type': 'Service',
           name: t.name,
           ...(t.description ? { description: t.description } : {}),
+          ...(t.photo ? { image: t.photo.url } : {}),
           provider: ORGANIZATION_REF,
           areaServed: { '@type': 'City', name: 'Ahmedabad' },
         },
@@ -67,7 +67,7 @@ export default async function TreatmentsPage() {
         ]}
       />
       <TreatmentsHero />
-      <TreatmentsCatalogue treatments={treatments} serviceLinks={serviceLinksByCategory(await getServicePages())} />
+      <TreatmentsCatalogue chapters={menuChapters(pages, treatments)} count={treatments.length} />
       <TreatmentsAcademySection />
       <WhyAngelTouch />
       <InquiryCTA />

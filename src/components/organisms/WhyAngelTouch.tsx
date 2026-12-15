@@ -24,6 +24,7 @@ export function WhyAngelTouch() {
           src="/images/angel-touch-difference-bg.png"
           alt=""
           fill
+          sizes="100vw"
           className="object-cover object-center"
         />
       </div>

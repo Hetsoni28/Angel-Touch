@@ -1,5 +1,5 @@
 import { defineType, defineField } from 'sanity'
-import { slugOptions } from './fields'
+import { altField, slugOptions } from './fields'
 
 export const treatment = defineType({
   name: 'treatment',
@@ -20,6 +20,14 @@ export const treatment = defineType({
       options: slugOptions('name'),
       description: 'Click Generate to auto-create from name',
       validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'photo',
+      title: 'Photo (Optional)',
+      type: 'image',
+      options: { hotspot: true },
+      description: 'Shown with this treatment on the Treatments menu and its service page. If empty, only the name is shown. Set the focus point on the face or hands. Must not show other brands’ product labels.',
+      fields: [altField],
     }),
     defineField({
       name: 'category',
@@ -86,7 +94,15 @@ export const treatment = defineType({
       title: 'Description (Optional)',
       type: 'text',
       rows: 2,
-      description: 'Optional short summary of this service. If left empty, a default salon note will be displayed.',
+      description: 'Optional. Not shown on the menu; Google can read it.',
+    }),
+    defineField({
+      name: 'keywords',
+      title: 'Search words (Optional)',
+      type: 'array',
+      of: [{ type: 'string' }],
+      options: { layout: 'tags' },
+      description: 'Other words guests may type for this treatment, e.g. "party look". Not shown on the site. The name is already searched, and spelling mistakes are corrected by themselves.',
     }),
     defineField({
       name: 'featured',
@@ -101,8 +117,9 @@ export const treatment = defineType({
       title: 'name',
       category: 'category',
       duration: 'duration',
+      media: 'photo',
     },
-    prepare({ title, category, duration }) {
+    prepare({ title, category, duration, media }) {
       const parts = [
         category ? category.replace('-', ' ') : null,
         duration || null,
@@ -110,6 +127,7 @@ export const treatment = defineType({
       return {
         title: title || 'Untitled Treatment',
         subtitle: parts || 'Service',
+        media,
       }
     },
   },

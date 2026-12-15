@@ -54,6 +54,7 @@ export default function AboutPage() {
           src="/images/ayurvedic_editorial_bg.jpg"
           alt="Ayurvedic herbs and botanicals used in Angel Touch skincare and treatments"
           fill
+          sizes="100vw"
           className="object-cover object-center absolute inset-0 z-0"
           loading="eager"
           fetchPriority="high"
@@ -89,6 +90,7 @@ export default function AboutPage() {
                   src="/images/heena_thaaker.jpg"
                   alt="Heena Thaker, Founder of Angel Touch"
                   fill
+                  sizes="448px"
                   className="object-cover object-top"
                 />
               </div>
@@ -125,7 +127,7 @@ export default function AboutPage() {
                   src="/logo.svg"
                   alt="Angel Touch by Heena Thaker signature logo"
                   width={140}
-                  height={40}
+                  height={75}
                   className="opacity-40"
                 />
                 <div className="w-16 h-[1px] bg-[#dde7dd]" />
