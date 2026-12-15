@@ -87,7 +87,7 @@ export function RecordedLearningSection() {
                     >
                       Ask about recordings <span className="arrow" aria-hidden="true">→</span>
                     </a>
-                    <Link href="/recordings" className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#4a4846] hover:text-[#2e7a3a] min-h-[44px] inline-flex items-center transition-colors">
+                    <Link href="/classes#completed" className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#4a4846] hover:text-[#2e7a3a] min-h-[44px] inline-flex items-center transition-colors">
                       See past classes
                     </Link>
                   </>

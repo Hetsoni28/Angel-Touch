@@ -21,6 +21,7 @@ export function Card({ title, subtitle, imageUrl, href, children, badge }: CardP
             src={imageUrl}
             alt={title}
             fill
+            sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 400px"
             className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
           />
         ) : (

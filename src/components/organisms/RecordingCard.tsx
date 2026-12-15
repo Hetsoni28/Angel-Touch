@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { PlayCircle, Crown, ShoppingBag, MessageCircle } from 'lucide-react'
 import { generateWhatsAppLink } from '@/utils/whatsapp'
+import { fmtDate } from '@/lib/portalFormat'
 
 interface RecordingCardProps {
   slug: string
@@ -43,7 +44,7 @@ export function RecordingCard({ slug, title, imageUrl, description, date, price,
 
       <div className="p-6 flex flex-col flex-1">
         <p className="text-[10px] font-semibold tracking-widest uppercase text-[#8a8d87] mb-2">
-          {new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+          {fmtDate(date)}
         </p>
         <h3 className="font-playfair text-xl text-[#1e2228] mb-3 line-clamp-2">{title}</h3>
         <p className="text-[#5c5a58] text-[13px] line-clamp-3 mb-6 flex-1">{description}</p>

@@ -1,6 +1,7 @@
 import { client } from '@/sanity/lib/client'
 import { MASTERCLASS_BY_SLUG_QUERY } from '@/sanity/lib/queries'
 import { notFound } from 'next/navigation'
+import { connection } from 'next/server'
 import Image from 'next/image'
 import { Button } from '@/components/atoms/Button'
 import { Badge } from '@/components/atoms/Badge'
@@ -9,6 +10,10 @@ import Link from 'next/link'
 import { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { PAYMENTS_ENABLED } from '@/lib/features'
+import { isFinished } from '@/lib/classData'
+import { fmtDate, fmtTime, fmtWeekday } from '@/lib/portalFormat'
+import { getRecordedClassIds } from '@/lib/recordings'
+import { generateWhatsAppLink } from '@/utils/whatsapp'
 import { JsonLd } from '@/components/atoms/JsonLd'
 import {
   sanityPageMetadata,
@@ -42,6 +47,9 @@ type MasterclassDoc = {
   price?: number
   capacity?: number
   isCancelled?: boolean
+  completedPhotoUrl?: string | null
+  completedPhotoAlt?: string | null
+  completedNote?: string | null
   seo?: SanitySeo
 }
 
@@ -87,16 +95,15 @@ export default async function MasterclassDetailPage({ params }: Props) {
     notFound()
   }
 
-  const dateObj = new Date(masterclass.date)
-  const isPast = dateObj < new Date()
-  const isCancelled = !!masterclass.isCancelled
-  const formattedDate = dateObj.toLocaleDateString('en-IN', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
-  const formattedTime = dateObj.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
-
-  // Check enrollment & capacity
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
+  await connection() // today's date may only be read once there is a real visit
+  const isPast = isFinished(masterclass.date)
+  const hasRecording = isPast && (await getRecordedClassIds([masterclass._id])).has(masterclass._id)
+  const isCancelled = !!masterclass.isCancelled
+
+  // Check enrollment & capacity
   let isEnrolled = false
   if (user) {
     const { data: enrollment } = await supabase
@@ -142,7 +149,7 @@ export default async function MasterclassDetailPage({ params }: Props) {
     eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
     eventStatus: isCancelled
       ? 'https://schema.org/EventCancelled'
-      : (isPast ? 'https://schema.org/EventCompleted' : 'https://schema.org/EventScheduled'),
+      : 'https://schema.org/EventScheduled', // schema.org has no "completed"; the date says it
     image: absoluteUrl(masterclass.imageUrl || '/images/learning_hero.jpg'),
     // Google requires a location for events; these classes are held online.
     location: {
@@ -195,8 +202,8 @@ export default async function MasterclassDetailPage({ params }: Props) {
         
         <div className="absolute bottom-0 left-0 w-full p-6 md:p-12 lg:px-24">
           <div className="max-w-7xl mx-auto">
-            <Badge variant={isPast ? 'recorded' : 'live'} className="mb-4 sm:mb-6 bg-white/10 text-white border-white/20">
-              {isPast ? 'Recorded Vault' : 'Upcoming Live Class'}
+            <Badge variant={isPast ? 'neutral' : 'live'} className="mb-4 sm:mb-6 bg-white/10 text-white border-white/20">
+              {isPast ? 'Completed class' : 'Upcoming Live Class'}
             </Badge>
             <h1 
               className="text-[2rem] xs:text-[2.4rem] sm:text-[3.2rem] md:text-[4rem] lg:text-[5rem] font-medium text-white leading-[1.1] max-w-4xl"
@@ -214,7 +221,29 @@ export default async function MasterclassDetailPage({ params }: Props) {
           
           {/* Main Content (Left) */}
           <div className="lg:col-span-7 xl:col-span-8">
-            
+
+            {/* After the class: the photo and note from Sanity */}
+            {isPast && (masterclass.completedPhotoUrl || masterclass.completedNote) && (
+              <figure className="mb-14 pb-14 border-b border-[#dde7dd]">
+                {masterclass.completedPhotoUrl && (
+                  <div className="relative aspect-[3/2] bg-[#e9f3e9] overflow-hidden">
+                    <Image
+                      src={masterclass.completedPhotoUrl}
+                      alt={masterclass.completedPhotoAlt || `${masterclass.title}, taught by Heena Thaker`}
+                      fill
+                      sizes="(max-width: 1023px) 100vw, 760px"
+                      className="object-cover"
+                    />
+                  </div>
+                )}
+                {masterclass.completedNote && (
+                  <figcaption className={`text-[17px] text-[#1e2228] leading-[1.75] whitespace-pre-line ${masterclass.completedPhotoUrl ? 'mt-6' : ''}`}>
+                    {masterclass.completedNote}
+                  </figcaption>
+                )}
+              </figure>
+            )}
+
             <div className="prose prose-lg max-w-none">
               {masterclass.description ? (
                 <PortableText value={masterclass.description} components={portableTextComponents} />
@@ -286,7 +315,11 @@ export default async function MasterclassDetailPage({ params }: Props) {
               
               <div className="mb-8">
                 <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#8a8d87] mb-2">Class Access</p>
-                {masterclass.price ? (
+                {isPast ? (
+                  <p className="text-[1.8rem] font-medium text-[#2e7a3a]" style={{ fontFamily: 'var(--font-heading)' }}>
+                    Completed
+                  </p>
+                ) : masterclass.price ? (
                   <p className="text-[2.5rem] font-medium text-[#2e7a3a]" style={{ fontFamily: 'var(--font-heading)' }}>
                     ₹{masterclass.price}
                   </p>
@@ -300,11 +333,11 @@ export default async function MasterclassDetailPage({ params }: Props) {
               <div className="space-y-6 mb-8 border-y border-[#dde7dd] py-6">
                 <div className="flex justify-between items-center">
                   <span className="text-[14px] text-[#8a8d87]">Date</span>
-                  <span className="text-[14px] font-medium text-[#1e2228]">{formattedDate}</span>
+                  <span className="text-[14px] font-medium text-[#1e2228]">{fmtWeekday(masterclass.date)}, {fmtDate(masterclass.date)}</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-[14px] text-[#8a8d87]">Time</span>
-                  <span className="text-[14px] font-medium text-[#1e2228]">{formattedTime} IST</span>
+                  <span className="text-[14px] font-medium text-[#1e2228]">{fmtTime(masterclass.date)} IST</span>
                 </div>
                 {masterclass.duration && (
                   <div className="flex justify-between items-center">
@@ -345,16 +378,30 @@ export default async function MasterclassDetailPage({ params }: Props) {
                 </div>
               ) : isPast ? (
                 <div>
-                  <div className="bg-[#faf8f2] p-4 text-center mb-4 border border-[#dde7dd]">
-                    <p className="text-[13px] text-[#5c5a58] leading-[1.6]">
-                      This live class has ended. You can access the recording instantly by subscribing to our Membership.
-                    </p>
-                  </div>
-                  <Link href="/membership">
-                    <Button variant="primary" size="lg" className="w-full">
-                      View Membership Plans
-                    </Button>
-                  </Link>
+                  <p className="text-[14px] text-[#5c5a58] leading-[1.7] mb-5">
+                    {hasRecording
+                      ? 'This class is finished. Its recording can be watched with a membership.'
+                      : 'This class is finished. Ask us when it runs next.'}
+                  </p>
+                  {hasRecording ? (
+                    <Link href="/membership">
+                      <Button variant="primary" size="lg" className="w-full">
+                        View Membership Plans
+                      </Button>
+                    </Link>
+                  ) : (
+                    <a
+                      href={generateWhatsAppLink({ type: 'GENERAL', message: `I would like to know when *${masterclass.title}* runs next.` })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Ask on WhatsApp when this class runs next (opens in a new tab)"
+                      className="block w-full"
+                    >
+                      <Button variant="primary" size="lg" className="w-full">
+                        Ask on WhatsApp
+                      </Button>
+                    </a>
+                  )}
                 </div>
               ) : isFull ? (
                 <div className="space-y-4">

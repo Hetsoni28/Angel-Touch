@@ -5,6 +5,14 @@ export const masterclassType = defineType({
   name: 'masterclass',
   title: 'Masterclass / Class',
   type: 'document',
+  fieldsets: [
+    {
+      name: 'after',
+      title: 'After the class is finished',
+      description:
+        'From the day after its date, the class shows by itself under "Completed classes" on the Classes page. Add a photo and a short note from the day here. Both are optional: if empty, the main image and description are used.',
+    },
+  ],
   fields: [
     defineField({
       name: 'title',
@@ -25,13 +33,15 @@ export const masterclassType = defineType({
       name: 'date',
       title: 'Date and Time',
       type: 'datetime',
-      description: 'Scheduled date and time for the live workshop or class session.',
+      description:
+        'Date and time of the class. To add a class you have already taught, choose the past date and it goes straight to "Completed classes".',
       validation: (Rule) => Rule.required().error('Please select the class date and time'),
     }),
     defineField({
       name: 'category',
       title: 'Academy Course Category (Optional)',
       type: 'string',
+      description: 'Choose one if this is an academy course. When it is finished it also shows on the Academy page.',
       options: {
         list: [
           { title: '1. Naturopathy & Ayurveda for Spa / Body Spa', value: 'naturopathy-ayurveda-spa' },
@@ -135,6 +145,32 @@ export const masterclassType = defineType({
       type: 'string',
       description: 'e.g., 2 Hours, 90 Mins, or 1 Day Workshop',
     }),
+    defineField({
+      name: 'completedPhoto',
+      title: 'Photo from the class',
+      type: 'image',
+      fieldset: 'after',
+      description: 'A real photo from the day. Landscape works best.',
+      options: { hotspot: true },
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alt text (for Google & screen readers)',
+          type: 'string',
+          description: 'Describe what is in the photo. Max 125 characters.',
+          validation: (Rule) => Rule.max(125).warning('Keep alt text under 125 characters.'),
+        }),
+      ],
+    }),
+    defineField({
+      name: 'completedNote',
+      title: 'Short note about how it went',
+      type: 'text',
+      rows: 3,
+      fieldset: 'after',
+      description: 'Two or three sentences: what was taught and what the students made.',
+      validation: (Rule) => Rule.max(320).warning('Keep it short: about 2 or 3 sentences.'),
+    }),
     // No recording link here on purpose: everything in Sanity is public.
     // Links are added in the website, Admin → Recordings.
     defineField({ name: 'seo', title: 'SEO', type: 'seo' }),
@@ -148,7 +184,7 @@ export const masterclassType = defineType({
     prepare({ title, date, duration }) {
       const isPast = date ? new Date(date) < new Date() : false
       const dateStr = date 
-        ? `${new Date(date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })} (${isPast ? 'Recorded Vault' : 'Upcoming Live'})`
+        ? `${new Date(date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })} (${isPast ? 'Completed' : 'Upcoming'})`
         : 'No date set'
       return {
         title: title || 'Untitled Class',

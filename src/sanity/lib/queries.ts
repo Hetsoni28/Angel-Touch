@@ -49,7 +49,11 @@ export const ALL_MASTERCLASSES_QUERY = groq`
     duration,
     price,
     capacity,
-    isCancelled
+    isCancelled,
+    category,
+    "completedPhotoUrl": completedPhoto.asset->url,
+    "completedPhotoAlt": completedPhoto.alt,
+    completedNote
   } | order(date asc)
 `
 
@@ -70,6 +74,9 @@ export const MASTERCLASS_BY_SLUG_QUERY = groq`
     price,
     capacity,
     isCancelled,
+    "completedPhotoUrl": completedPhoto.asset->url,
+    "completedPhotoAlt": completedPhoto.alt,
+    completedNote,
     seo { ${SEO_PROJECTION} }
   }
 `

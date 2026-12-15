@@ -62,14 +62,14 @@ export default async function RecordingsPage() {
 
   // Fetch all past masterclasses from Sanity
   const query = `
-    *[_type == "masterclass" && date < now()] | order(date desc) {
+    *[_type == "masterclass" && date < now() && isCancelled != true] | order(date desc) {
       _id,
       title,
       slug,
       date,
       price,
       shortDescription,
-      "imageUrl": mainImage.asset->url
+      "imageUrl": coalesce(image.asset->url, mainImage.asset->url)
     }
   `
   const recordings = await client.fetch<MasterclassListItem[]>(query)

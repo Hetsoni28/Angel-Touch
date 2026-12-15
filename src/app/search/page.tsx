@@ -36,7 +36,7 @@ export default async function SearchPage({
         "description": coalesce(shortDescription, description),
         date,
         price,
-        "imageUrl": mainImage.asset->url
+        "imageUrl": coalesce(image.asset->url, mainImage.asset->url)
       }
     `, { term: `*${query}*` })
   }

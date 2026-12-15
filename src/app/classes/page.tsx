@@ -1,6 +1,6 @@
-import { cacheLife } from 'next/cache'
-import { client } from '@/sanity/lib/client'
-import { ALL_MASTERCLASSES_QUERY } from '@/sanity/lib/queries'
+import { CompletedClasses } from '@/components/organisms/CompletedClasses'
+import { getClasses } from '@/lib/classData'
+import { fmtDayMonth, fmtTime, fmtWeekday } from '@/lib/portalFormat'
 import { Card } from '@/components/molecules/Card'
 import { Badge } from '@/components/atoms/Badge'
 import { Button } from '@/components/atoms/Button'
@@ -28,31 +28,8 @@ export const metadata: Metadata = pageMetadata({
 })
 
 
-interface Masterclass {
-  _id: string
-  title: string
-  slug: string
-  imageUrl: string
-  shortDescription: string
-  date: string
-  duration: string
-  price: number
-}
-
-/** Splits the classes by date. Kept for a minute, so a class moves across soon after it ends. */
-async function getClasses() {
-  'use cache'
-  cacheLife('minutes')
-  const all = (await client.fetch<Masterclass[]>(ALL_MASTERCLASSES_QUERY)) || []
-  const now = new Date()
-  return {
-    upcomingClasses: all.filter((c) => new Date(c.date) >= now),
-    recordedClasses: all.filter((c) => new Date(c.date) < now),
-  }
-}
-
 export default async function ClassesPage() {
-  const { upcomingClasses, recordedClasses } = await getClasses().catch(() => ({ upcomingClasses: [], recordedClasses: [] }))
+  const { upcoming, completed } = await getClasses()
 
   return (
     <div className="min-h-screen bg-[#faf8f2]">
@@ -112,10 +89,10 @@ export default async function ClassesPage() {
                   Explore Upcoming Classes
                 </Link>
                 <Link
-                  href="/classes#recorded"
+                  href="/classes#completed"
                   className="inline-flex items-center justify-center px-8 py-4 bg-transparent border border-white text-white hover:bg-white hover:text-[#1e2228] text-[11px] font-semibold tracking-[0.18em] uppercase transition-colors duration-200 backdrop-blur-sm text-center"
                 >
-                  Explore Recorded Library
+                  See Completed Classes
                 </Link>
               </div>
             </FadeIn>
@@ -205,13 +182,9 @@ export default async function ClassesPage() {
             </p>
           </div>
 
-          {upcomingClasses.length > 0 ? (
+          {upcoming.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-              {upcomingClasses.map((cls) => {
-                const dateObj = new Date(cls.date)
-                const formattedDate = dateObj.toLocaleDateString('en-IN', { weekday: 'short', month: 'short', day: 'numeric' })
-                const formattedTime = dateObj.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
-
+              {upcoming.map((cls) => {
                 return (
                   <Card
                     key={cls._id}
@@ -227,7 +200,7 @@ export default async function ClassesPage() {
                     <div className="flex items-center justify-between mt-auto pt-6 border-t border-[#dde7dd]">
                       <div className="flex flex-col">
                         <span className="text-[12px] text-[#8a8d87] mb-1">
-                          {formattedDate} • {formattedTime}
+                          {fmtWeekday(cls.date)}, {fmtDayMonth(cls.date)} • {fmtTime(cls.date)}
                         </span>
                         {cls.price ? (
                           <span className="text-[18px] font-medium text-[#1e2228]">
@@ -239,9 +212,10 @@ export default async function ClassesPage() {
                           </span>
                         )}
                       </div>
-                      <Link href={`/classes/${cls.slug}`}>
-                        <Button variant="outline" size="sm">View Class</Button>
-                      </Link>
+                      {/* The whole card is the link, so this is only its label */}
+                      <span className="inline-flex items-center justify-center shrink-0 px-4 py-2.5 min-h-[44px] text-[10px] font-semibold tracking-[0.18em] uppercase rounded-sm border border-[#dde7dd] text-[#1e2228] group-hover:border-[#2e7a3a] group-hover:text-[#2e7a3a] transition-colors duration-200">
+                        View Class
+                      </span>
                     </div>
                   </Card>
                 )
@@ -256,56 +230,48 @@ export default async function ClassesPage() {
           )}
         </section>
 
-        {/* ── 9 & 10. Recorded Library ── */}
-        <section id="recorded">
-          <div className="mb-12 border-t border-[#dde7dd] pt-24">
-            <h2 
+        {/* ── 9. Completed classes ── */}
+        <section id="completed" className="scroll-mt-28 border-t border-[#dde7dd] pt-24">
+          <div className="mb-12">
+            <h2
               className="text-[2.5rem] font-medium text-[#1e2228] mb-4"
               style={{ fontFamily: 'var(--font-heading)' }}
             >
-              Continue learning with the recorded <span className="accent-italic">library</span>.
+              Completed <span className="accent-italic">classes</span>
             </h2>
-            <p className="text-[16px] text-[#5c5a58] max-w-2xl mb-8">
-              Explore past class recordings through Angel Touch membership. 
-              Live classes are purchased individually, while membership provides access to eligible past class recordings.
+            <p className="text-[16px] text-[#5c5a58] max-w-2xl">
+              What we have already taught, with a photo and a short note from each class.
             </p>
-            <div className="flex gap-4">
-              <Link href="/membership">
-                <Button variant="primary">Explore Membership</Button>
-              </Link>
-            </div>
           </div>
 
-          {recordedClasses.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-              {recordedClasses.map((cls) => (
-                <Card
-                  key={cls._id}
-                  title={cls.title}
-                  imageUrl={cls.imageUrl || '/images/learning_hero.jpg'}
-                  href={`/classes/${cls.slug}`}
-                  badge={<Badge variant="recorded" className="tracking-widest text-[10px]">RECORDED</Badge>}
-                >
-                  <p className="text-[14px] text-[#5c5a58] mb-6 line-clamp-2 leading-[1.6]">
-                    {cls.shortDescription || 'Recorded formulation masterclass from the Angel Touch archives.'}
-                  </p>
-                  
-                  <div className="flex items-center justify-between mt-auto pt-6 border-t border-[#dde7dd]">
-                    <span className="text-[12px] text-[#8a8d87] font-medium">Available with Membership</span>
-                    <Link href={`/classes/${cls.slug}`}>
-                      <Button variant="ghost" size="sm">View Details</Button>
-                    </Link>
-                  </div>
-                </Card>
-              ))}
-            </div>
+          {completed.length > 0 ? (
+            <CompletedClasses classes={completed} />
           ) : (
-            <EmptyState 
-              title="Recorded classes will appear here when available." 
-              art={MirrorCentredArt}
-              description="" 
+            <EmptyState
+              title="Our finished classes will appear here."
+              description="After each class we add a photo and a short note about what was made."
+              art={MortarArt}
             />
           )}
+        </section>
+
+        {/* ── 10. Recordings ── */}
+        <section id="recorded" className="scroll-mt-28 border-t border-[#dde7dd] pt-24 grid md:grid-cols-[auto_1fr] gap-8 md:gap-14 items-center">
+          <MirrorCentredArt className="w-[120px] md:w-[150px]" />
+          <div>
+            <h2
+              className="text-[2rem] md:text-[2.5rem] font-medium text-[#1e2228] mb-4"
+              style={{ fontFamily: 'var(--font-heading)' }}
+            >
+              Missed one? Ask for the <span className="accent-italic">recording</span>.
+            </h2>
+            <p className="text-[16px] text-[#5c5a58] max-w-2xl mb-8">
+              Live classes are booked one at a time. Membership is for watching the recordings of past classes.
+            </p>
+            <Link href="/membership">
+              <Button variant="primary">Explore Membership</Button>
+            </Link>
+          </div>
         </section>
 
       </div>
