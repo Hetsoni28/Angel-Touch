@@ -50,19 +50,30 @@ const FIRST = 4
 const outline = (c: AcademyCourse) =>
   c.subModules?.length ? { items: c.subModules.map((m) => m.title), word: 'modules' } : { items: c.syllabus, word: 'topics' }
 
+/**
+ * Course photos are often posters with words on them, so the whole picture is always shown,
+ * never cropped. Where its shape differs from the frame, a soft, blurred copy of the same
+ * picture fills the space around it.
+ */
 function CoursePicture({ course, sizes, drawing }: { course: AcademyCourse; sizes: string; drawing: string }) {
   const Drawing = DRAWINGS[course.categoryKey] ?? LotusArt
   return course.photo ? (
-    <Image
-      src={course.photo.url}
-      alt={course.photo.alt}
-      fill
-      sizes={sizes}
-      placeholder={course.photo.blur ? 'blur' : 'empty'}
-      blurDataURL={course.photo.blur}
-      className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-      style={{ objectPosition: course.photo.focus }}
-    />
+    <>
+      <span
+        aria-hidden="true"
+        className="absolute -inset-6 bg-cover bg-center blur-xl opacity-70 scale-110"
+        style={course.photo.blur ? { backgroundImage: `url(${course.photo.blur})` } : undefined}
+      />
+      <Image
+        src={course.photo.url}
+        alt={course.photo.alt}
+        fill
+        sizes={sizes}
+        placeholder={course.photo.blur ? 'blur' : 'empty'}
+        blurDataURL={course.photo.blur}
+        className="object-contain"
+      />
+    </>
   ) : (
     <span className="absolute inset-0 grid place-items-center">
       <Drawing className={drawing} />
@@ -70,7 +81,9 @@ function CoursePicture({ course, sizes, drawing }: { course: AcademyCourse; size
   )
 }
 
-function CourseCard({ course, wide, alone, onOpen }: { course: AcademyCourse; wide: boolean; alone: boolean; onOpen: () => void }) {
+function CourseCard({ course, wide: side, alone: sideOnTablet, onOpen }: { course: AcademyCourse; wide: boolean; alone: boolean; onOpen: () => void }) {
+  // A photo, often a poster with words on it, goes across the top, where it is shown large and whole
+  const wide = side && !course.photo, alone = sideOnTablet && !course.photo
   const { items, word } = outline(course)
   const first = items.length === FIRST + 1 ? items : items.slice(0, FIRST) // never "1 more"
   const more = items.length - first.length
@@ -163,7 +176,10 @@ function CourseSheet({ courses, at, onMove, onClose }: { courses: AcademyCourse[
         <div ref={body} className="flex-1 min-h-0 overflow-y-auto overscroll-contain outline-none" tabIndex={-1}>
           <div key={course._id} className="at-photo-in">
             {course.photo && (
-              <div className="relative aspect-[16/9] bg-[#e9f3e9] overflow-hidden">
+              <div
+                className="relative max-h-[78svh] bg-[#e9f3e9] overflow-hidden"
+                style={{ aspectRatio: `${course.photo.width} / ${course.photo.height}` }}
+              >
                 <CoursePicture course={course} sizes="(max-width: 639px) 100vw, 640px" drawing="" />
               </div>
             )}
