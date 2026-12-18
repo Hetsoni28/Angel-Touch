@@ -53,7 +53,7 @@ export default async function AdminPaymentsPage() {
       <AdminHeader title="Payments" description="View and reconcile financial transactions." art={payments?.length ? BatwaArt : undefined} />
 
       <div className="@container bg-white border border-[#dde7dd] rounded-2xl overflow-x-auto">
-        <table className="w-full text-left text-[13px] text-[#5c5a58] min-w-[700px]">
+        <table className="at-admin-table w-full text-left text-[13px] text-[#5c5a58] md:min-w-[700px]">
           <thead className="text-[10px] font-bold tracking-widest uppercase text-[#8a8d87] bg-[#faf8f2] border-b border-[#dde7dd]">
             <tr>
               <th className="px-6 py-4">Payment ID</th>
@@ -76,21 +76,21 @@ export default async function AdminPaymentsPage() {
 
               return (
                 <tr key={payment.id} className="border-b border-[#dde7dd] hover:bg-[#faf8f2] transition-colors">
-                  <td className="px-6 py-4 font-mono text-[11px] text-[#8a8d87]">{displayId}</td>
-                  <td className="px-6 py-4">
+                  <td data-label="Payment ID" className="px-6 py-4 font-mono text-[11px] text-[#8a8d87]">{displayId}</td>
+                  <td data-title className="px-6 py-4">
                     <p className="font-semibold text-[#1e2228]">{payment.profiles?.full_name || 'Unknown'}</p>
-                    <p className="text-[#8a8d87] text-[11px]">{emails[payment.user_id]}</p>
+                    <p className="text-[#6b6e68] text-[13px]">{emails[payment.user_id]}</p>
                   </td>
-                  <td className="px-6 py-4 font-medium text-[#1e2228] max-w-[150px] truncate" title={refName}>
+                  <td data-label="Reference" className="px-6 py-4 font-medium text-[#1e2228] max-w-[150px] truncate" title={refName}>
                     {refName}
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-label="Type" className="px-6 py-4">
                     <span className="px-2 py-1 text-[10px] uppercase tracking-widest font-bold bg-blue-50 text-blue-700 rounded">
                       {payment.payment_type?.replace('_', ' ')}
                     </span>
                   </td>
-                  <td className="px-6 py-4 font-semibold text-[#1e2228]">₹{displayAmount}</td>
-                  <td className="px-6 py-4">
+                  <td data-label="Amount" className="px-6 py-4 font-semibold text-[#1e2228]">₹{displayAmount}</td>
+                  <td data-label="Status" className="px-6 py-4">
                     <span className={`px-2 py-1 text-[10px] uppercase tracking-widest font-bold rounded ${
                       payment.status === 'succeeded' ? 'bg-[#e9f3e9] text-[#1e5f2e]' :
                       payment.status === 'failed' ? 'bg-red-100 text-red-700' :
@@ -100,7 +100,7 @@ export default async function AdminPaymentsPage() {
                       {payment.status}
                     </span>
                   </td>
-                  <td className="px-6 py-4">{payment.created_at ? new Date(payment.created_at).toLocaleDateString() : '—'}</td>
+                  <td data-label="Date" className="px-6 py-4">{payment.created_at ? new Date(payment.created_at).toLocaleDateString() : '—'}</td>
                 </tr>
               )
             })}

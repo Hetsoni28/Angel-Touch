@@ -58,7 +58,7 @@ export default async function AdminEnrollmentsPage() {
       <AdminHeader title="Class Enrollments" description="Monitor live class registrations and recording purchases." art={enrollments?.length ? BahiArt : undefined} />
 
       <div className="@container bg-white border border-[#dde7dd] rounded-2xl overflow-x-auto">
-        <table className="w-full text-left text-[13px] text-[#5c5a58] min-w-[650px]">
+        <table className="at-admin-table w-full text-left text-[13px] text-[#5c5a58] md:min-w-[650px]">
           <thead className="text-[10px] font-bold tracking-widest uppercase text-[#8a8d87] bg-[#faf8f2] border-b border-[#dde7dd]">
             <tr>
               <th className="px-6 py-4">Customer</th>
@@ -76,15 +76,15 @@ export default async function AdminEnrollmentsPage() {
 
               return (
                 <tr key={enrollment.id} className="border-b border-[#dde7dd] hover:bg-[#faf8f2] transition-colors">
-                  <td className="px-6 py-4">
+                  <td data-title className="px-6 py-4">
                     <Link href={`/admin/customers/${enrollment.user_id}`} className="font-semibold text-[#1e2228] underline decoration-[#1e5f2e]/35 underline-offset-4 hover:decoration-[#1e5f2e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e7a3a] rounded-sm">{enrollment.profiles?.full_name || 'Unknown'}</Link>
-                    <p className="text-[#8a8d87] text-[11px]">{emails[enrollment.user_id]}</p>
+                    <p className="text-[#6b6e68] text-[13px]">{emails[enrollment.user_id]}</p>
                   </td>
-                  <td className="px-6 py-4 font-medium text-[#1e2228] max-w-[200px] truncate" title={title}>
+                  <td data-label="Class" className="px-6 py-4 font-medium text-[#1e2228] max-w-[200px] truncate" title={title}>
                     {title}
                   </td>
-                  <td className="px-6 py-4">{new Date(enrollment.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
-                  <td className="px-6 py-4">
+                  <td data-label="Date" className="px-6 py-4">{new Date(enrollment.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
+                  <td data-label="Payment" className="px-6 py-4">
                     {enrollment.status === 'confirmed' && paidOnline.has(`${enrollment.user_id} ${enrollment.class_id}`) ? (
                       <span className="text-[#1e5f2e] font-semibold">₹{price} Paid</span>
                     ) : enrollment.status === 'confirmed' ? (
@@ -95,7 +95,7 @@ export default async function AdminEnrollmentsPage() {
                       <span className="text-[#8a8d87] italic">Pending</span>
                     )}
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-label="Status" className="px-6 py-4">
                     <span className={`px-2 py-1 text-[10px] uppercase tracking-widest font-bold rounded ${
                       enrollment.status === 'confirmed' ? 'bg-[#e9f3e9] text-[#1e5f2e]' :
                       enrollment.status === 'cancelled' ? 'bg-red-100 text-red-700' :

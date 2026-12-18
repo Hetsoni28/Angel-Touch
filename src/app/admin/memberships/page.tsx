@@ -55,7 +55,7 @@ export default async function AdminMembershipsPage() {
       <AdminHeader title="Memberships" description="Manage and inspect active recurring subscriptions." art={memberships?.length ? LotusArt : undefined} />
 
       <div className="@container bg-white border border-[#dde7dd] rounded-2xl overflow-x-auto">
-        <table className="w-full text-left text-[13px] text-[#5c5a58] min-w-[700px]">
+        <table className="at-admin-table w-full text-left text-[13px] text-[#5c5a58] md:min-w-[700px]">
           <thead className="text-[10px] font-bold tracking-widest uppercase text-[#8a8d87] bg-[#faf8f2] border-b border-[#dde7dd]">
             <tr>
               <th className="px-6 py-4">Customer</th>
@@ -76,12 +76,12 @@ export default async function AdminMembershipsPage() {
 
               return (
                 <tr key={membership.id} className="border-b border-[#dde7dd] hover:bg-[#faf8f2] transition-colors">
-                  <td className="px-6 py-4">
+                  <td data-title className="px-6 py-4">
                     <p className="font-semibold text-[#1e2228]">{membership.profiles?.full_name || 'Unknown'}</p>
-                    <p className="text-[#8a8d87] text-[11px]">{emails[membership.user_id]}</p>
+                    <p className="text-[#6b6e68] text-[13px]">{emails[membership.user_id]}</p>
                   </td>
-                  <td className="px-6 py-4 font-medium text-[#1e2228]">{membership.plan_name}</td>
-                  <td className="px-6 py-4">
+                  <td data-label="Plan" className="px-6 py-4 font-medium text-[#1e2228]">{membership.plan_name}</td>
+                  <td data-label="Status" className="px-6 py-4">
                     <span className={`px-2 py-1 text-[10px] uppercase tracking-widest font-bold rounded ${
                       displayStatus === 'active' ? 'bg-[#e9f3e9] text-[#1e5f2e]' :
                       displayStatus === 'expired' ? 'bg-orange-100 text-orange-700' :
@@ -91,13 +91,13 @@ export default async function AdminMembershipsPage() {
                       {displayStatus}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-label="Start" className="px-6 py-4">
                     {membership.started_at ? new Date(membership.started_at).toLocaleDateString() : 'N/A'}
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-label="Renewal / End" className="px-6 py-4">
                     {membership.expires_at ? new Date(membership.expires_at).toLocaleDateString() : 'N/A'}
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-label="Payment Status" className="px-6 py-4">
                     <span className={`px-2 py-1 text-[10px] uppercase tracking-widest font-bold rounded ${
                       paymentStatus === 'succeeded' ? 'bg-[#e9f3e9] text-[#1e5f2e]' :
                       paymentStatus === 'failed' ? 'bg-red-100 text-red-700' :

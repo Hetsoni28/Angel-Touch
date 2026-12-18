@@ -710,3 +710,101 @@ html:has(#at-intro-pending):not([data-intro-open]) :is(.at-hero-word > span, .at
   color: color-mix(in srgb, #123f1d calc(var(--lift, 0) * 100%), #fff);
   transform: translateY(calc(var(--lift, 0) * -21px - var(--ride, 0) * 1px)) rotate(calc(var(--tilt, 0) * 1deg));
 }
+
+/* ── Admin console (app/admin/layout.tsx, AdminSidebar, AdminTopBar, AdminPhoneNav) ── */
+.at-admin-tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  height: 62px; width: 100%; font-size: 12.5px; line-height: 1; font-weight: 500; color: #5c5a58;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none;
+  transition: color 0.25s;
+}
+.at-admin-tab[data-on] { color: #1e5f2e; font-weight: 600; }
+.at-admin-tab:focus-visible { outline: 2px solid #2e7a3a; outline-offset: -4px; border-radius: 12px; }
+.at-admin-sheet {
+  margin: auto 0 0; padding: 0; border: 0; width: 100%; max-width: 100%; max-height: 88dvh;
+  background: transparent; overflow: auto; overscroll-behavior: contain;
+}
+.at-admin-sheet::backdrop { background: rgb(22 26 31 / 0.42); }
+html:has(.at-admin-sheet[open]) { overflow: hidden; }
+.at-admin-rays { transform-box: view-box; transform-origin: 12px 12px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* sidebar: its rows come in one by one the first time; the card glides between screens */
+  .at-admin-rail { animation: adminSlide 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 32ms + 60ms); }
+  .at-admin-card { transition: transform 0.48s cubic-bezier(0.3, 0.75, 0.2, 1), height 0.3s ease; }
+  .at-admin-mark { transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.3, 1.4), color 0.2s; }
+  .group:hover .at-admin-mark { transform: translateY(-1px) rotate(-7deg); }
+  .at-admin-crumb { animation: adminCrumb 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .at-admin-fade { animation: adminFade 0.6s ease both; }
+  .at-admin-rays { animation: adminTurn 60s linear infinite; }
+
+  /* each screen: its parts rise in one after another, then the table rows */
+  .at-admin-view > * > * { animation: adminIn 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .at-admin-view > * > :nth-child(2) { animation-delay: 80ms; }
+  .at-admin-view > * > :nth-child(3) { animation-delay: 160ms; }
+  .at-admin-view > * > :nth-child(n + 4) { animation-delay: 220ms; }
+  .at-admin-view tbody tr { animation: adminRow 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: 520ms; }
+  .at-admin-view tbody tr:nth-child(1) { animation-delay: 200ms; }
+  .at-admin-view tbody tr:nth-child(2) { animation-delay: 240ms; }
+  .at-admin-view tbody tr:nth-child(3) { animation-delay: 280ms; }
+  .at-admin-view tbody tr:nth-child(4) { animation-delay: 320ms; }
+  .at-admin-view tbody tr:nth-child(5) { animation-delay: 360ms; }
+  .at-admin-view tbody tr:nth-child(6) { animation-delay: 400ms; }
+  .at-admin-view tbody tr:nth-child(7) { animation-delay: 440ms; }
+  .at-admin-view tbody tr:nth-child(8) { animation-delay: 480ms; }
+  .at-admin-stagger > * { animation: adminIn 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .at-admin-stagger > :nth-child(1) { animation-delay: 160ms; }
+  .at-admin-stagger > :nth-child(2) { animation-delay: 220ms; }
+  .at-admin-stagger > :nth-child(3) { animation-delay: 280ms; }
+  .at-admin-stagger > :nth-child(4) { animation-delay: 340ms; }
+  .at-admin-stagger > :nth-child(n + 5) { animation-delay: 400ms; }
+
+  /* phone tabs and the "More" sheet */
+  .at-admin-pill { transition: left 0.45s cubic-bezier(0.3, 0.75, 0.2, 1); }
+  .at-admin-tab svg { transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.3, 1.4); }
+  .at-admin-tab[data-on] svg { transform: translateY(-1px) scale(1.06); }
+  .at-admin-tab:active svg { transform: scale(0.9); }
+  .at-admin-sheet, .at-admin-sheet::backdrop {
+    transition: transform 0.38s cubic-bezier(0.3, 0.75, 0.2, 1), opacity 0.3s ease, display 0.38s allow-discrete, overlay 0.38s allow-discrete;
+  }
+  .at-admin-sheet:not([open]) { transform: translateY(100%); }
+  .at-admin-sheet:not([open])::backdrop { opacity: 0; }
+  @starting-style {
+    .at-admin-sheet[open] { transform: translateY(100%); }
+    .at-admin-sheet[open]::backdrop { opacity: 0; }
+  }
+  .at-admin-sheet[open] .at-admin-sheet-row { animation: adminIn 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+}
+@keyframes adminSlide { from { opacity: 0; transform: translateX(-12px); } }
+@keyframes adminCrumb { from { opacity: 0; transform: translateX(8px); } }
+@keyframes adminFade { from { opacity: 0; } }
+@keyframes adminTurn { to { transform: rotate(360deg); } }
+@keyframes adminIn { from { opacity: 0; transform: translateY(14px); } }
+@keyframes adminRow { from { opacity: 0; transform: translateY(8px); } }
+
+/* The box around an admin table never scrolls up and down (the rows' rise-in would make it) */
+:has(> .at-admin-table) { overflow-y: hidden; }
+/* Admin lists on phones: each table row becomes a card (the table is kept for laptops). */
+@media (max-width: 767.98px) {
+  :has(> .at-admin-table) { overflow: clip; }
+  .at-admin-table, .at-admin-table tbody { display: block; }
+  .at-admin-table thead { display: none; }
+  .at-admin-table tr {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px;
+    padding: 18px 18px 20px; border-bottom: 1px solid #dde7dd;
+  }
+  .at-admin-table tr:last-child { border-bottom: 0; }
+  .at-admin-table td {
+    display: block; min-width: 0; padding: 0 !important; max-width: none !important;
+    font-size: 15px; white-space: normal; overflow-wrap: anywhere; text-align: left;
+  }
+  .at-admin-table td[data-title] { grid-column: 1 / -1; order: -1; font-size: 16px; }
+  .at-admin-table td[data-action] { grid-column: 1 / -1; }
+  .at-admin-table td[data-action] > a { width: 100%; }
+  .at-admin-table td[data-label]::before {
+    content: attr(data-label); display: block; margin-bottom: 5px;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8d87;
+  }
+  .at-admin-table td[colspan] { grid-column: 1 / -1; }
+  .at-admin-table tr:has(td[colspan]) { display: block; padding: 0; }
+}

@@ -3,8 +3,8 @@ import { Home } from 'lucide-react'
 import { generateWhatsAppLink } from '@/utils/whatsapp'
 
 /**
- * Phone app bar for the customer portal (hidden from tablet up, where the site
- * header is shown). Avatar + greeting on the left, back-to-site and Book on the right.
+ * Phone app bar for the customer portal (hidden from tablet up, where the account has
+ * its sidebar and top bar). Avatar + greeting on the left, back-to-site and Book on the right.
  */
 export function PortalAppBar({ name }: { name: string }) {
   const first = name.trim().split(/\s+/)[0] || 'there'

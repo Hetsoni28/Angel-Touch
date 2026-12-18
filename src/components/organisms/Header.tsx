@@ -146,16 +146,15 @@ export function Header() {
     setMobileOpen((o) => !o)
   }
 
-  if (pathname.startsWith('/studio') || isAuthPage(pathname)) return null
-  // Customer portal on phones uses its own app bar (see customer/layout.tsx)
-  const inPortal = pathname.startsWith('/customer')
+  // The Studio, the admin console and the customer's account are apps with their own bars
+  if (pathname.startsWith('/studio') || /^\/(admin|customer)(\/|$)/.test(pathname) || isAuthPage(pathname)) return null
 
   const bookingLink = generateWhatsAppLink({ type: 'GENERAL', message: 'I would like to book an appointment.' })
 
   return (
     <>
       {/* ── Utility bar: the facts people look for first. Not sticky — it scrolls away. ── */}
-      <div className={`${inPortal ? 'hidden lg:block' : 'hidden md:block'} bg-[#1e2228] text-white/80`}>
+      <div className={`hidden md:block bg-[#1e2228] text-white/80`}>
         <div className="max-w-7xl mx-auto px-6 md:px-10 h-9 flex items-center justify-between text-[11px] tracking-[0.08em]">
           <p className="flex items-center gap-2">
             <MapPin className="w-3.5 h-3.5 text-[#edc179]" aria-hidden="true" />
@@ -173,7 +172,7 @@ export function Header() {
 
       <header
         ref={headerRef}
-        className={`${inPortal ? 'hidden md:block' : ''} sticky top-0 inset-x-0 z-50 w-full bg-[#faf8f2]/95 backdrop-blur-md border-b transition-[box-shadow,border-color] duration-300 ${
+        className={`sticky top-0 inset-x-0 z-50 w-full bg-[#faf8f2]/95 backdrop-blur-md border-b transition-[box-shadow,border-color] duration-300 ${
           scrolled ? 'border-[#dde7dd] shadow-[0_8px_30px_-18px_rgba(30,34,40,0.25)]' : 'border-[#dde7dd]/70'
         }`}
       >

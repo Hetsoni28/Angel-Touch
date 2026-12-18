@@ -27,7 +27,7 @@ export function AdminRecordingList({ items, ready }: { items: AdminRecording[]; 
   }
 
   return (
-    <ul className="grid gap-4">
+    <ul className="at-admin-stagger grid gap-4">
       {items.map((item) => (
         <li key={item.id} className="rounded-2xl bg-white border border-[#dde7dd] p-4 sm:p-6 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-5 lg:gap-10">
           <div className="min-w-0">

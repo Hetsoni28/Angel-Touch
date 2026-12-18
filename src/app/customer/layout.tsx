@@ -1,5 +1,4 @@
-import { DynamicBreadcrumbs } from '@/components/molecules/DynamicBreadcrumbs'
-import { DashboardSidebar } from '@/components/organisms/DashboardSidebar'
+import { CustomerSidebar, CustomerTopBar } from '@/components/organisms/CustomerChrome'
 import { DashboardBottomBar } from '@/components/organisms/DashboardBottomBar'
 import { PortalAppBar } from '@/components/organisms/PortalAppBar'
 import { createClient } from '@/lib/supabase/server'
@@ -16,11 +15,11 @@ export const metadata: Metadata = {
 export const instant = false
 
 /**
- * Customer portal shell.
- *  - Phones: an app — own top bar (PortalAppBar), full-width screens, bottom tabs.
- *    The marketing header is hidden here (see Header.tsx).
- *  - Tablet/desktop: site header + sidebar navigation.
- *  - The site footer is never shown here (see Footer.tsx).
+ * Customer account shell: an app of its own, like the admin console.
+ *  - Phones: own top bar (PortalAppBar), full-width screens, the pond tabs at the bottom.
+ *  - Tablets and up: fixed sidebar on the left, a slim bar on top.
+ *  The website's header, footer and WhatsApp button are hidden here (Header.tsx, Footer.tsx).
+ *  Each screen's parts rise in one after another (globals.css, "Admin console").
  */
 export default async function CustomerLayout({ children }: { children: React.ReactNode }) {
   await connection()
@@ -40,21 +39,15 @@ export default async function CustomerLayout({ children }: { children: React.Rea
   const name = profile?.full_name || user.email?.split('@')[0] || ''
 
   return (
-    <div className="min-h-screen bg-[#faf8f2] md:py-14">
+    <div className="min-h-screen bg-[#faf8f2]">
       <PortalAppBar name={name} />
+      <CustomerSidebar name={name} isAdmin={isAdmin} />
 
-      <div className="max-w-7xl mx-auto md:px-10">
-        <div className="hidden md:block mb-8">
-          <DynamicBreadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'My account' }]} />
-        </div>
-
-        <div className="flex flex-col md:flex-row md:gap-10 lg:gap-12">
-          <DashboardSidebar isAdmin={isAdmin} />
-
-          {/* Bottom padding keeps content clear of the phone tab bar (+ iPhone home indicator) */}
-          <main className="flex-1 min-w-0 px-4 pt-5 pb-[calc(104px+env(safe-area-inset-bottom))] sm:px-6 md:p-0">
-            {children}
-          </main>
+      <div className="md:pl-[232px] lg:pl-[264px]">
+        <CustomerTopBar />
+        {/* Bottom padding keeps content clear of the phone tab bar (+ iPhone home indicator) */}
+        <div className="px-4 pt-5 pb-[calc(104px+env(safe-area-inset-bottom))] sm:px-6 md:px-8 md:pt-8 md:pb-16 lg:px-10 lg:pt-9">
+          <div className="at-admin-view mx-auto max-w-6xl">{children}</div>
         </div>
       </div>
 

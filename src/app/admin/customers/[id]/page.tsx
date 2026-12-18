@@ -37,7 +37,8 @@ export default async function AdminCustomerPage({ params }: { params: Promise<{ 
 
   return (
     <div className="w-full max-w-5xl mx-auto">
-      <Link href="/admin/customers" className="inline-flex items-center min-h-[44px] mb-2 text-[14px] font-medium text-[#1e5f2e] underline underline-offset-4 hover:text-[#2e7a3a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e7a3a] rounded-sm">
+      <Link href="/admin/customers" className="group inline-flex items-center gap-1.5 min-h-[44px] -ml-1 pr-2 mb-2 text-[15px] font-medium text-[#1e5f2e] hover:text-[#2e7a3a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e7a3a] rounded-sm">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="w-[18px] h-[18px] transition-transform group-hover:-translate-x-0.5"><path d="M12.5 4l-6 6 6 6" /></svg>
         All customers
       </Link>
       <AdminHeader title={customer.full_name || 'Customer'} description={emails[id] ?? ''} art={GajraArt} />
@@ -51,7 +52,7 @@ export default async function AdminCustomerPage({ params }: { params: Promise<{ 
       {classes.length === 0 ? (
         <p className="rounded-2xl bg-white border border-[#dde7dd] px-6 py-12 text-center text-[15px] text-[#1e2228]">No classes yet. Add a class in Sanity Studio and it will appear here.</p>
       ) : (
-        <ul className="rounded-2xl bg-white border border-[#dde7dd] divide-y divide-[#dde7dd]">
+        <ul className="at-admin-stagger rounded-2xl bg-white border border-[#dde7dd] divide-y divide-[#dde7dd]">
           {classes.map((c) => {
             const joined = joinedIds.has(c._id)
             const isPast = !!c.date && new Date(c.date) < now
