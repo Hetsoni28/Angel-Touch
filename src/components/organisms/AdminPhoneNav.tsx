@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -14,6 +14,14 @@ const heading = { fontFamily: 'var(--font-heading)' }
 // Four screens get a tab; the rest live under "More".
 const TABS = ['/admin', '/admin/customers', '/admin/enrollments', '/admin/recordings'].map((h) => ADMIN_ITEMS.find((i) => i.href === h)!)
 const MORE = ADMIN_ITEMS.filter((i) => !TABS.includes(i))
+
+// Like a phone app: the big title is on the page; the small one joins the bar once it scrolls away.
+const onScroll = (tell: () => void) => {
+  addEventListener('scroll', tell, { passive: true })
+  return () => removeEventListener('scroll', tell)
+}
+const pastTitle = () => scrollY > 72
+const atTop = () => false
 
 /**
  * Phones and tablets: an app bar on top, four tabs and "More" at the bottom.
@@ -32,6 +40,7 @@ export function AdminPhoneNav({ name }: { name: string }) {
   const close = () => sheet.current?.close()
 
   const trail = adminTrail(pathname)
+  const scrolled = useSyncExternalStore(onScroll, pastTitle, atTop)
 
   return (
     <>
@@ -41,7 +50,7 @@ export function AdminPhoneNav({ name }: { name: string }) {
             <Image src="/logo.svg" alt="" width={186} height={100} className="h-9 w-auto" priority />
           </Link>
           <span aria-hidden="true" className="h-7 w-px bg-[#dde7dd] shrink-0" />
-          <p key={pathname} className="at-admin-crumb min-w-0 flex-1 truncate text-[18px] text-[#1e2228]" style={heading}>
+          <p className={`min-w-0 flex-1 truncate text-[18px] text-[#1e2228] transition-[opacity,transform] duration-300 ${scrolled ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1.5'}`} style={heading} aria-hidden={!scrolled}>
             {trail[trail.length - 1]}
           </p>
           <button
